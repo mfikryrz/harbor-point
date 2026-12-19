@@ -10,5 +10,6 @@ __pycache__/
 *.sqlite3
 staticfiles/
 .artifacts/
+/harbor-point-o2c.bundle
 .coverage
 .git/

@@ -2,6 +2,13 @@
 
 The public operator UI is hosted on Vercel in the `harbor-point-o2c` project. Neon hosts the PostgreSQL database. The production and preview environments have different database branches. The Vercel Queues subscriber and the web function use the same application code and connect to the database for their own deployment environment. [Live site](https://harbor-point-o2c.vercel.app/) · [Django on Vercel](https://vercel.com/docs/frameworks/full-stack/django) · [Vercel Queues](https://vercel.com/docs/queues)
 
+| Resource | Verified owner-visible identifier |
+|---|---|
+| Vercel project | `prj_2IhqxuSZzeZxeY91Q72pxZthVxsG` |
+| Production deployment at handoff | `dpl_H875uVRaAdsMLCJsSuppPJB8smX6` |
+| Neon project | `quiet-boat-56407019`, PostgreSQL 17 in `aws-us-east-1` |
+| Neon preview branch | `assessment-preview` (`br-snowy-moon-bldo270t`) |
+
 ## Connect an administrator workstation
 
 ```bash
@@ -40,6 +47,8 @@ python ops/queue_smoke.py
 ```
 
 The health endpoint reads the runtime database. The smoke script uses the release environment’s `CRON_SECRET`, asks the web function to publish a benign probe, and waits until the independent subscriber commits completion. A successful probe consumes no model calls. On a populated deployment, `uv run python ops/smoke_console.py` uses the two reviewer passwords and Chromium to exercise E001, E005, E025, E008, **Audit** and **Mailbox**. Perform mutating rehearsals on the preview branch.
+
+The hosted preview processed a previously unseen quotation request. Its queue subscriber completed in one attempt, Groq recorded 1,368 input and 368 output tokens on the preview’s 120B candidate, and Neon recorded a routed quote. The preview order count stayed at 22. This additional quote and the E025 operator rehearsal are outside the 40 assessment emails and outside the production branch.
 
 ## Recovery
 

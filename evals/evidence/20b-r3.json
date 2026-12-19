@@ -1,0 +1,1 @@
+{"schema":"eval_20b_r3","model":"openai/gpt-oss-20b","emails":[],"interruption":{"email":"E001","error":"RateLimitError","status":429,"attempt":1,"retry_after":"864"}}

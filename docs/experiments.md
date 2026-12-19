@@ -31,7 +31,7 @@ The submission includes per-email observations, completed and interrupted runs, 
 uv run --script ops/build_results.py \
   --artifacts evals/evidence --selected evals/evidence/20b-release.json \
   --cohort evals/evidence/20b-r2.json --cohort evals/evidence/120b-r2.json \
-  --cohort evals/evidence/120b-r3.json \
+  --cohort evals/evidence/20b-r3.json --cohort evals/evidence/120b-r3.json \
   --demo docs/results/reviewer-demo.json.gz --demo-origin https://harbor-point-o2c.vercel.app \
   --output docs/results
 ```

@@ -2,6 +2,8 @@
 
 Aplikasi memproses setiap pesan di inbox Harbor Point sampai ada tindakan ERP yang dapat diaudit atau keputusan yang jelas untuk operator. Agen dan UI operator menggunakan layanan transaksi Django yang sama. PostgreSQL menyimpan status antarpermintaan. Agen hanya memperoleh tool ERP dengan lingkup yang ditentukan, sedangkan setiap perintah memeriksa kewenangan pelakunya.
 
+Pada preview yang memakai cabang Neon tersendiri, satu email permintaan penawaran baru diproses dari Vercel Queues melalui Groq hingga tercatat sebagai penawaran di Neon. Worker selesai dalam satu percobaan dan jumlah sales order tetap 22. Pada 40 email demo utama, E018 menghasilkan tugas untuk tim retur dan piutang, sedangkan keluhan E027 tetap tercatat bersama order yang tertahan oleh kebijakan kredit.
+
 ## Komponen dan komunikasi
 
 ```mermaid

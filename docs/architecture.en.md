@@ -62,6 +62,8 @@ Use `python manage.py import_pack` to seed a fresh environment. Use `python mana
 
 The authenticated live delivery probe published a job through Vercel Queues. Its subscriber recorded `done` in Neon after one attempt. The alternate QStash callback has local verification coverage. A job delivery probe measures transport, so the separate evaluation report covers actual model inference.
 
+On the isolated preview, a fresh quotation followed the full path from queued email through Groq to a routed proposal. The subscriber processed it in one attempt and the sales-order count stayed constant. In the published 40-email state, E018 creates separate returns and accounts-receivable tasks, and E027 keeps its complaint alongside the blocked order.
+
 ## Verification and boundaries
 
 The replay harness compares actual proposal states and ERP effects against an independent fixture for all 40 messages. Live runs preserve usage, model ID, errors and measured latency. Static model fixtures serve repeatable transaction and UI tests. PostgreSQL tests exercise concurrent stock and credit allocation, replay, rollback and stale approvals. The submission report distinguishes live inference from simulations and records incomplete runs.
