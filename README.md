@@ -38,6 +38,7 @@ uv sync --frozen --python 3.12
 uv run python manage.py migrate
 uv run python manage.py import_pack
 uv run python manage.py bootstrap_users
+uv run python manage.py collectstatic --noinput
 uv run python manage.py runserver 127.0.0.1:8000
 ```
 
@@ -51,6 +52,7 @@ Use the native setup on a fresh database. After migration and before starting a 
 uv run python manage.py install_demo docs/results/reviewer-demo.json.gz
 uv run python manage.py bootstrap_users
 uv run python manage.py drain_jobs
+uv run python manage.py collectstatic --noinput
 uv run python manage.py runserver
 ```
 
@@ -59,6 +61,7 @@ uv run python manage.py runserver
 ```bash
 uv run ruff check .
 uv run python manage.py makemigrations --check --dry-run
+uv run python manage.py collectstatic --noinput
 uv run playwright install --with-deps chromium
 O2C_BROWSER_TESTS=1 uv run pytest -q
 ```

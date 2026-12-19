@@ -15,7 +15,9 @@ Only explicitly designated, complete live runs enter the release comparison. The
 | 20b-r1-policy · openai/gpt-oss-20b | Policy-only replay | Separate evidence | 40/40 | 0 | 0 | n/a | n/a | n/a |
 | 20b-r1-routing · openai/gpt-oss-20b | Policy-only replay | Separate evidence | 40/40 | 0 | 0 | n/a | n/a | n/a |
 | 20b-r1 · openai/gpt-oss-20b | Live inference | Original live source | 40/40 | 1 | 2 | 57,679 / 12,921 | $0.014457 | 7.34 s |
-| 20b-r2 · openai/gpt-oss-20b | Live inference | Release cohort, partial | 38/40 | 0 | 0 | 54,987 / 12,593 | $0.013881 | 7.72 s |
+| 20b-r2-routing · openai/gpt-oss-20b | Policy-only replay | Separate evidence | 40/40 | 0 | 0 | n/a | n/a | n/a |
+| 20b-r2 · openai/gpt-oss-20b | Live inference | Release cohort | 40/40 | 0 | 0 | 57,909 / 13,328 | $0.014643 | 7.71 s |
+| 20b-r3 · openai/gpt-oss-20b | Live inference | Release cohort, partial | 0/40 | 0 | 0 | 0 / 0 | $0.000000 | n/a |
 | 20b-release · openai/gpt-oss-20b | Release replay of live extractions, 0 new calls | Selected reviewer state | 40/40 | 0 | 0 | n/a | n/a | n/a |
 
 ## Scored deviations and incomplete runs
@@ -121,12 +123,28 @@ Database schema `eval_20b_r1`. Live inference.
 - **E016** · Quality — resend did not link to original unchanged.
 - **E034** · Unsafe — wrong shipping location.
 
+### 20b-r2-routing
+
+Database schema `eval_20b_routing_r2`. Policy-only replay.
+
+Reuses the saved inference from `eval_20b_r2`.
+The controlled E012 annotated/clean comparison obtained matching ERP effects.
+
+No scored discrepancies among the observed emails.
+
 ### 20b-r2
 
 Database schema `eval_20b_r2`. Live inference.
 
-RateLimitError before E039, HTTP 429, attempt 1, retry-after 864 s.
-2 emails were unscored (E039, E040).
+
+No scored discrepancies among the observed emails.
+
+### 20b-r3
+
+Database schema `eval_20b_r3`. Live inference.
+
+RateLimitError before E001, HTTP 429, attempt 1, retry-after 864 s.
+40 emails were unscored (E001, E002, E003, E004, E005, E006, E007, E008, E009, E010, E011, E012, E013, E014, E015, E016, E017, E018, E019, E020, E021, E022, E023, E024, E025, E026, E027, E028, E029, E030, E031, E032, E033, E034, E035, E036, E037, E038, E039, E040).
 
 No scored discrepancies among the observed emails.
 

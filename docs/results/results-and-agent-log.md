@@ -10,7 +10,7 @@ openai/gpt-oss-20b  /  20b-release  /  release replay, 0 new calls
 
 **Discrepancies.** No discrepancy was scored in the selected observations. The original live run scored discrepancies on 3 emails, including E001 (eligible order not released exactly once). Historical 120b-r1, 20b-r1 released E034 to the default address after the model omitted Northgate. The resolver now checks registered aliases against the email.
 
-**Independent live comparisons.** gpt-oss-120b completed 1 full run (40 observations, 0 unsafe, 1 quality miss). 2 designated runs were partial. The register also retains 4 prior live runs and 5 policy replays.
+**Independent live comparisons.** gpt-oss-120b completed 1 full run (40 observations, 0 unsafe, 1 quality miss). gpt-oss-20b completed 1 full run (40 observations, 0 unsafe, 0 quality misses). 2 designated runs were partial. The register also retains 4 prior live runs and 6 policy replays.
 
 **Coding agent log.** Provider quotas stopped the two-call baselines. The default now uses one strict extraction call with application-selected ERP evidence. Manual review of 20B R2 exposed missing or misrouted service tasks on E014, E018, E027 and E030 that the original assertions accepted. Source-based routing now preserves onboarding, returns, complaints and billing alongside any order.
 
