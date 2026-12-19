@@ -85,7 +85,7 @@ uv run python -m evals.reconcile --schema eval_local_review
 | Deliverable | Location |
 |---|---|
 | Product brief, two pages | [PDF](docs/product-brief.pdf) · [Markdown](docs/product-brief.md) |
-| Coding agent task breakdown and acceptance criteria | [Assignment briefs](docs/agent-tasks/briefs.md) · [Ledger](docs/agent-tasks/ledger-contract.md) · [Intake](docs/agent-tasks/intake.md) · [Console](docs/agent-tasks/console.md) |
+| Coding agent task breakdown and acceptance criteria | [Task breakdown for the evaluator](docs/task-breakdown.md) · [Original assignment briefs](docs/agent-tasks/briefs.md) |
 | Implementation sequence and acceptance evidence | [Implementation plan in Indonesian](docs/rencana-implementasi.md) · [Integration and verification](docs/agent-tasks/integration.md) |
 | Architecture, applications, libraries and communication | [English](docs/architecture.en.md) · [Bahasa Indonesia](docs/architecture.id.md) |
 | Deployment, access, CI and recovery | [Deployment runbook](docs/deployment.md) · [Release automation](ops/deploy_mcp.py) |
