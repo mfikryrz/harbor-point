@@ -1,0 +1,40 @@
+name: Live model comparison
+on:
+  workflow_dispatch:
+    inputs:
+      repetitions:
+        description: Fresh runs per model in this quota window
+        type: choice
+        options: ["1", "2", "3"]
+        default: "1"
+permissions: {contents: read}
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix: {size: [20b, 120b]}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    services:
+      postgres:
+        image: postgres:17
+        env: {POSTGRES_USER: harbor, POSTGRES_PASSWORD: harbor, POSTGRES_DB: harbor}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://harbor:harbor@localhost:5432/harbor
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      SIZE: ${{ matrix.size }}
+      REPETITIONS: ${{ inputs.repetitions }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "0.14.0"}
+      - run: uv sync --frozen
+      - run: |
+          for ((run=1; run<=REPETITIONS; run++)); do
+            uv run python -m evals.replay --model "openai/gpt-oss-$SIZE" --schema "eval_${SIZE}_${GITHUB_RUN_ID}_$run" --out "reports/${SIZE}-$run.json" || exit 1
+          done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "replay-${{ matrix.size }}", path: reports/}

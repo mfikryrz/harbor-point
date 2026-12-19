@@ -1,0 +1,90 @@
+# Harbor Point Order Desk
+
+An order operations workspace for the fictional Harbor Point Supply Co. One agent interprets the buyer’s email and uses scoped ERP tools. Django releases eligible orders and reserves stock in PostgreSQL. An operator can resolve uncertain lines, review a shortage or reverse an eligible revision. Each decision links back to the customer’s words and the ERP evidence.
+
+**[Open the live order desk](https://harbor-point-o2c.vercel.app/)**. Sign in with the separately supplied **operator** or **approver** account. The shared demo keeps evaluator edits across visits. Use a local copy to repeat a scenario from its original state.
+
+## Five-minute walkthrough
+
+| Open | What to inspect |
+|---|---|
+| [E001](https://harbor-point-o2c.vercel.app/emails/E001/) | Follow the case to its released order. The three SKUs total USD 672. The case shows the requested date, price source and allocation. |
+| [E005](https://harbor-point-o2c.vercel.app/emails/E005/) | Inspect three destinations together. Each proposal has its own status, products, address and order. |
+| [E025](https://harbor-point-o2c.vercel.app/emails/E025/) | As operator, inspect the buyer’s USD 30 and the ERP price of USD 34 for six cases. Submit the price exception. As approver, open **Price review**, record a reason and approve the current version. Release is a separate decision. |
+| [E008](https://harbor-point-o2c.vercel.app/emails/E008/) | Compare the requested date with incoming supply, then open **Customer mailbox**. The shortage notice is a simulated delivery. The operator can reject the proposal or enter evidence of a physical warehouse receipt before attempting release. |
+| [E015](https://harbor-point-o2c.vercel.app/emails/E015/) and [E016](https://harbor-point-o2c.vercel.app/emails/E016/) | Inspect the original and its resend from one case. Compare the distinct PO in [E038](https://harbor-point-o2c.vercel.app/emails/E038/). |
+
+The inbox accepts searches by email ID. **Audit** contains the operator and agent decisions. **Controls** shows parked jobs and switches for individual automated decisions. A change to a switch is attributed to the authenticated user.
+
+![Live operator view of E005, with independent delivery proposals beside the buyer’s original email](docs/operator-case.png)
+
+The source handoff is a Git bundle. Clone it with `git clone harbor-point-o2c.bundle harbor-point-o2c`, then change into `harbor-point-o2c`.
+
+## Run locally
+
+Install Docker with Compose, copy the example environment file **if you do not already have a project `.env`**, and set `GROQ_API_KEY`, `O2C_OPERATOR_PASSWORD` and `O2C_APPROVER_PASSWORD`. Use different passwords for the two roles. `.env.example` lists the configuration names.
+
+```bash
+cp -n .env.example .env
+docker compose up --build
+```
+
+Open <http://localhost:8000>. Compose starts PostgreSQL, applies migrations, imports the original archive and initializes the roles. The worker processes mail by receipt time. It runs independently of the browser. A named PostgreSQL volume preserves progress.
+
+For a native checkout, install Python 3.12, uv and PostgreSQL. Create an empty database owned by the account in `DATABASE_URL`. The pytest database user also needs permission to create its test database. Set the variables above in `.env` and run the following from the repository root.
+
+```bash
+uv sync --frozen --python 3.12
+uv run python manage.py migrate
+uv run python manage.py import_pack
+uv run python manage.py bootstrap_users
+uv run python manage.py runserver 127.0.0.1:8000
+```
+
+In another terminal, run `uv run python manage.py drain_jobs --watch` to process new mail and simulated notifications. `import_pack` with the same snapshot preserves existing cases and orders. To try an independent replay, use a new database or the isolated evaluation command.
+
+### Open the measured demo without a Groq call
+
+Use the native setup on a fresh database. After migration and before starting a worker, run the commands below. They restore the original model evidence, current policy decisions, orders and allocations. The installer refuses to replace existing case work. Use `bootstrap_users` with your own two local passwords.
+
+```bash
+uv run python manage.py install_demo docs/results/reviewer-demo.json.gz
+uv run python manage.py bootstrap_users
+uv run python manage.py drain_jobs
+uv run python manage.py runserver
+```
+
+## Verify and reproduce
+
+```bash
+uv run ruff check .
+uv run python manage.py makemigrations --check --dry-run
+uv run playwright install --with-deps chromium
+O2C_BROWSER_TESTS=1 uv run pytest -q
+```
+
+Routine tests use controlled provider responses and real PostgreSQL transactions. The browser test submits a price as an operator, approves it as a second user and verifies the booked order. Live evaluation consumes the configured Groq quota. Each run needs its own unused `eval_*` schema. Resume an interrupted run with the same database, schema and JSON file.
+
+```bash
+uv run python -m evals.replay --model openai/gpt-oss-20b --schema eval_new_20b --out .artifacts/evals/new-20b.json
+uv run python -m evals.reconcile --schema eval_new_20b
+```
+
+To exercise the release rules against the exact recorded model replies from the submission, use the following commands with a fresh destination schema. This path works offline after dependencies are installed.
+
+```bash
+uv run python -m evals.recorded --model openai/gpt-oss-20b --source-recording evals/fixtures/release-extractions.json --schema eval_local_review --retain-live-trace --out .artifacts/local-review.json
+uv run python -m evals.reconcile --schema eval_local_review
+```
+
+## Submission
+
+| Deliverable | Location |
+|---|---|
+| Product brief, two pages | [PDF](docs/product-brief.pdf) · [Markdown](docs/product-brief.md) |
+| Coding agent task breakdown and acceptance criteria | [Assignment briefs](docs/agent-tasks/briefs.md) · [Ledger](docs/agent-tasks/ledger-contract.md) · [Intake](docs/agent-tasks/intake.md) · [Console](docs/agent-tasks/console.md) |
+| Architecture, applications, libraries and communication | [English](docs/architecture.en.md) · [Bahasa Indonesia](docs/architecture.id.md) |
+| Deployment, access, CI and recovery | [Deployment runbook](docs/deployment.md) · [Release automation](ops/deploy_mcp.py) |
+| One-page results and agent log | [PDF](docs/results/results-and-agent-log.pdf) · [Per-email decisions](docs/results/per-email.md) · [Experiment register](docs/results/per-run.md) · [Design changes and limitations](docs/experiments.md) |
+
+The original ZIP and assessment PDF are included in the private handoff. The application imports the SQLite and JSONL data in the ZIP. The evaluator login is distributed separately from the repository. No external customer mail is sent.

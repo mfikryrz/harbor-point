@@ -1,0 +1,80 @@
+{% load console_format %}
+<article class="panel proposal" id="proposal-{{ proposal.pk }}">
+  <header class="proposal-head"><div><div class="eyebrow">#{{ proposal.pk }} · {{ proposal.action|readable }} · v{{ proposal.version }}</div>
+    <h3>{% if proposal.action == 'route' and proposal.evidence.intent %}{{ proposal.evidence.intent|readable }}{% else %}{% firstof proposal.ship_to.name proposal.customer.name "Unresolved destination" %}{% endif %}</h3></div>
+    <span class="badge {{ proposal.status }}">{{ proposal.status|readable }}</span>
+  </header>
+  <dl class="facts">
+    <div><dt>Account</dt><dd>{{ proposal.customer.name|default:"Unverified" }}</dd></div>
+    {% if proposal.action == 'route' and proposal.ship_to_id %}<div><dt>Delivery location</dt><dd>{{ proposal.ship_to.name }}</dd></div>{% endif %}
+    <div><dt>Customer PO</dt><dd>{{ proposal.customer_po|default:"—" }}</dd></div>
+    <div><dt>Requested date</dt><dd>{{ proposal.requested_date|date:"M j, Y"|default:"—" }}</dd></div>
+    {% if proposal.target_order_id %}<div><dt>Target order</dt><dd><a href="{% url 'console:order' proposal.target_order_id %}">{{ proposal.target_order_id }}</a> · {{ proposal.target_order.status|readable }}</dd></div>{% endif %}
+    {% if proposal.order_id %}<div><dt>ERP order</dt><dd><a href="{% url 'console:order' proposal.order_id %}">{{ proposal.order_id }}</a> · {{ proposal.order.status|readable }}</dd></div>{% endif %}
+  </dl>
+  {% if proposal.reasons %}<div class="issue-box"><strong>Decision notes</strong><ul>{% for reason in proposal.reasons %}<li>{{ reason }}</li>{% endfor %}</ul></div>{% endif %}
+  {% if proposal.evidence.summary %}<p class="proposal-summary">{{ proposal.evidence.summary }}</p>{% endif %}
+  {% if proposal.display_lines %}
+  <div class="table-scroll"><table class="lines"><thead><tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col" class="numeric">ERP price</th><th scope="col" class="numeric">Proposed</th></tr></thead>
+  <tbody>{% for line in proposal.display_lines %}<tr>
+    <td><strong>{{ line.product.name|default:line.description|default:"Unresolved product" }}</strong><small class="mono">{{ line.product_id|default:"SKU unresolved" }}</small>{% for issue in line.issues %}<small class="issue-text">{{ issue }}</small>{% endfor %}</td>
+    <td>{{ line.quantity|default_if_none:"—" }} <small class="inline">{{ line.product.sell_uom }}</small></td>
+    <td class="numeric">{{ line.unit_price|usd }}</td>
+    <td class="numeric">{{ line.requested_price|usd }}</td>
+  </tr>{% endfor %}</tbody>
+  <tfoot><tr><th scope="row" colspan="3">{% if proposal.action == 'revise' %}Proposed lines total{% else %}Proposal total{% endif %}</th><td class="numeric">{{ proposal.display_total|usd }}</td></tr></tfoot>
+  </table></div>{% endif %}
+  {% if proposal.has_prices %}<div class="price-recap">
+    <div><span>Proposed discount</span><strong>{{ proposal.discount|usd }}</strong></div>
+    {% if proposal.largest_discount != None %}<div><span>Largest line discount</span><strong>{{ proposal.largest_discount|floatformat:2 }}%</strong></div>{% endif %}
+    {% if proposal.delegation %}<small>Delegated limits: {{ proposal.delegation.percent|floatformat:"-2" }}% per line and {{ proposal.delegation.amount|usd }} per order · {{ proposal.delegation.policy }}</small>{% elif proposal.price_policy_issue %}<small>{{ proposal.price_policy_issue }}</small>{% endif %}
+  </div>{% endif %}
+  {% if proposal.price_approved_by %}<p class="proposal-summary">Price authorization: <strong>{{ proposal.price_approved_by }}</strong> · proposal v{{ proposal.price_approved_version }}</p>{% endif %}
+  {% if proposal.evidence %}<details class="inside evidence"><summary>Source evidence</summary>
+    {% if proposal.evidence.quotes %}<ul>{% for quote in proposal.evidence.quotes %}<li>{{ quote }}</li>{% endfor %}</ul>{% endif %}
+    <pre class="data">{{ proposal.evidence|as_json }}</pre>
+  </details>{% endif %}
+  {% if proposal.allow_receipt %}<details class="inside"><summary>Record verified stock receipt</summary>
+    <p class="muted">Record only whole selling units received and verified in ERP. This does not release the order.</p>
+    <form method="post" class="form-stack" action="{% url 'console:receipt' proposal.pk %}">{% csrf_token %}
+      <label for="receipt-ref-{{ proposal.pk }}">Unique supplier receipt line reference</label><input id="receipt-ref-{{ proposal.pk }}" name="reference" required maxlength="128">
+      <label for="receipt-product-{{ proposal.pk }}">Received product</label>
+      <select id="receipt-product-{{ proposal.pk }}" name="sku" required>{% for line in proposal.display_lines %}{% if line.product_id %}<option value="{{ line.product_id }}">{{ line.product_id }} · {{ line.product.name }} ({{ line.product.sell_uom }})</option>{% endif %}{% endfor %}</select>
+      <label for="receipt-qty-{{ proposal.pk }}">Quantity received</label><input id="receipt-qty-{{ proposal.pk }}" name="quantity" type="number" min="1" max="2147483647" step="1" required>
+      <label for="receipt-note-{{ proposal.pk }}">Evidence</label><textarea id="receipt-note-{{ proposal.pk }}" rows="2" name="note" maxlength="2000" required></textarea>
+      <button type="submit" class="btn secondary small">Save verified receipt</button>
+    </form>
+  </details>{% endif %}
+  {% if proposal.editable or proposal.can_reverse %}<div class="actions">
+    {% if proposal.editable %}
+      <a class="btn secondary small" href="{% url 'console:edit' proposal.pk %}">Edit draft</a>
+      {% if proposal.can_release %}<form method="post" action="{% url 'console:command' proposal.pk 'release' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ proposal.version }}"><button class="btn small" type="submit">{% if proposal.action == 'revise' %}Approve revision{% elif proposal.action == 'cancel' %}Approve cancellation{% else %}Approve and release{% endif %}</button></form>{% endif %}
+      {% if proposal.has_prices and proposal.status != 'price_review' and not proposal.price_approved_by %}
+      <details class="action-detail"><summary class="btn secondary small">Submit price</summary>
+        <form method="post" action="{% url 'console:command' proposal.pk 'submit-price' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ proposal.version }}">
+          <label for="submit-note-{{ proposal.pk }}">Basis for the proposed price</label><textarea id="submit-note-{{ proposal.pk }}" name="note" rows="2" maxlength="2000" required></textarea>
+          <button type="submit" class="btn small">Submit for price check</button>
+        </form>
+      </details>{% endif %}
+      {% if proposal.status == 'price_review' and can_price %}
+      <details class="action-detail"><summary class="btn small">Approve special price</summary>
+        <form method="post" action="{% url 'console:command' proposal.pk 'approve-price' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ proposal.version }}">
+          <label for="approve-note-{{ proposal.pk }}">Verified commercial agreement</label><textarea id="approve-note-{{ proposal.pk }}" name="note" rows="2" maxlength="2000" required></textarea>
+          <button type="submit" class="btn small">Confirm price approval</button>
+        </form>
+      </details>{% endif %}
+      <details class="action-detail"><summary class="btn quiet small">Reject proposal</summary>
+        <form method="post" action="{% url 'console:command' proposal.pk 'reject' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ proposal.version }}">
+          <label for="reject-note-{{ proposal.pk }}">Reason for rejection</label><textarea id="reject-note-{{ proposal.pk }}" name="note" rows="2" maxlength="2000" required></textarea>
+          <button type="submit" class="btn danger small">Confirm rejection</button>
+        </form>
+      </details>
+    {% endif %}
+    {% if proposal.can_reverse %}<details class="action-detail"><summary class="btn secondary small">Undo revision</summary>
+      <form method="post" action="{% url 'console:command' proposal.pk 'undo' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ proposal.version }}">
+        <label for="undo-{{ proposal.pk }}">Reason for reversing the revision</label><textarea id="undo-{{ proposal.pk }}" name="note" rows="2" required maxlength="2000"></textarea>
+        <button class="btn small" type="submit">Check and reverse</button>
+      </form>
+    </details>{% endif %}
+  </div>{% endif %}
+</article>

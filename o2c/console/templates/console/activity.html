@@ -1,0 +1,14 @@
+{% extends "console/base.html" %}
+{% block title %}Audit trail{% endblock %}
+{% block content %}
+<header class="hero"><div><h1>Audit trail</h1><p>Agent actions, operator decisions, and the evidence recorded at the time.</p></div></header>
+<section class="panel padded">
+  <div class="tool-row unpadded"><h2>Events <span class="count">{{ entries.paginator.count }}</span></h2>
+    <form method="get" class="filters"><label class="sr" for="search">Search audit trail</label><input type="search" id="search" name="q" value="{{ q }}" placeholder="Case, event or actor">
+      <label class="check"><input type="checkbox" name="reported" value="1" {% if reported %}checked{% endif %}> Reported only</label>
+      <button class="btn secondary small" type="submit">Filter</button></form>
+  </div>
+  <ul class="timeline">{% for event in entries %}{% include "console/event.html" with show_case=True %}{% empty %}<li class="empty"><h3>No matching events</h3><p>Recorded decisions appear here as cases are processed.</p></li>{% endfor %}</ul>
+  {% include "console/pager.html" %}
+</section>
+{% endblock %}

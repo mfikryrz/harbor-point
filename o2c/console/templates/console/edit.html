@@ -1,0 +1,44 @@
+{% extends "console/base.html" %}{% load console_format %}
+{% block title %}Edit proposal #{{ proposal.pk }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'console:case' proposal.case_id %}">← {{ proposal.case.title }}</a>
+<header class="hero"><div><div class="eyebrow">Proposal #{{ proposal.pk }} · v{{ proposal.version }}</div><h1>Edit draft</h1><p>Save your changes, then review the updated proposal before approval.</p></div><span class="badge {{ proposal.status }}">{{ proposal.status|readable }}</span></header>
+<form method="post" class="draft-form" data-draft data-customer="{{ proposal.customer_id|default_if_none:'' }}">
+  {% csrf_token %}{{ form.version }}{{ form.version.errors }}{{ form.non_field_errors }}{{ formset.management_form }}{{ formset.non_form_errors }}
+  <section class="panel padded stack-sm">
+    <h2>Order details</h2>
+    <div class="form-grid">
+      <div>{{ form.customer.label_tag }}{{ form.customer }}{{ form.customer.errors }}</div>
+      <div>{{ form.ship_to.label_tag }}{{ form.ship_to }}{{ form.ship_to.errors }}</div>
+      <div>{{ form.customer_po.label_tag }}{{ form.customer_po }}{{ form.customer_po.errors }}</div>
+      {% if form.target_order %}<div>{{ form.target_order.label_tag }}{{ form.target_order }}{{ form.target_order.errors }}</div>{% endif %}
+      <div>{{ form.requested_date.label_tag }}{{ form.requested_date }}{{ form.requested_date.errors }}</div>
+    </div>
+  </section>
+  <section class="panel padded stack-sm">
+    <h2>Order lines</h2>
+    {% for line, fields in line_rows %}
+    <fieldset class="line-edit" data-line data-product="{{ line.product_id|default_if_none:'' }}" data-price="{{ line.unit_price|default_if_none:'' }}">
+      <legend>{% firstof line.description line.product.name "Unresolved item" %}</legend>
+      {{ fields.line_id }}{{ fields.line_id.errors }}{{ fields.non_field_errors }}
+      <div class="form-grid edit-fields">
+        <div>{{ fields.product.label_tag }}{{ fields.product }}{{ fields.product.errors }}</div>
+        <div>{{ fields.quantity.label_tag }}{{ fields.quantity }}{{ fields.quantity.errors }}</div>
+        <div>{{ fields.requested_price.label_tag }}{{ fields.requested_price }}{{ fields.requested_price.errors }}</div>
+      </div>
+      <div class="price-meta"><span>ERP reference <strong>{{ line.unit_price|usd }}{% if line.product %}/{{ line.product.sell_uom }}{% endif %}</strong></span><span>Line total <strong data-line-total>{{ line.extended|usd }}</strong></span></div>
+      {% if line.issues %}<div class="issue-box"><ul>{% for issue in line.issues %}<li>{{ issue }}</li>{% endfor %}</ul><label class="check">{{ fields.resolve_issues }} {{ fields.resolve_issues.label }}</label></div>{% endif %}
+    </fieldset>
+    {% empty %}<p class="muted">This proposal has no product lines.</p>{% endfor %}
+    <div class="calc-total"><span>Proposed lines total</span><strong data-grand-total aria-live="polite">{{ proposal.display_total|usd }}</strong></div>
+  </section>
+  <section class="panel padded stack-sm">
+    <h2>Verification</h2>
+    {% if proposal.reasons %}<div class="issue-box"><ul>{% for reason in proposal.reasons %}<li>{{ reason }}</li>{% endfor %}</ul><label class="check">{{ form.resolve_reasons }} {{ form.resolve_reasons.label }}</label></div>{% endif %}
+    <label class="check">{{ form.customer_confirmed }} {{ form.customer_confirmed.label }}</label>
+    {{ form.note.label_tag }}{{ form.note }}{{ form.note.errors }}
+    <div class="button-row"><button type="submit" class="btn">Save draft</button><a class="btn quiet" href="{% url 'console:case' proposal.case_id %}">Cancel</a></div>
+  </section>
+</form>
+{{ address_customers|json_script:"address-customers" }}
+{% endblock %}

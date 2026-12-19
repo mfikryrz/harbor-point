@@ -1,0 +1,17 @@
+{% extends "console/base.html" %}{% load console_format %}
+{% block title %}{{ order.pk }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'console:inbox' %}">← Order inbox</a>
+<header class="hero case-hero"><div><div class="eyebrow">ERP sales order · v{{ order.version }}</div><h1>{{ order.pk }}</h1><p>{{ order.customer.name }} · {{ order.ship_to.name }}</p></div><span class="badge">{{ order.status|readable }}</span></header>
+<section class="panel table-panel">
+  <div class="tool-row"><h2>Current order</h2></div>
+  <dl class="facts"><div><dt>Customer PO</dt><dd>{{ order.customer_po|default:"—" }}</dd></div><div><dt>Order date</dt><dd>{{ order.order_date|date:"M j, Y" }}</dd></div><div><dt>Requested date</dt><dd>{{ order.requested_date|date:"M j, Y"|default:"—" }}</dd></div><div><dt>Ship to</dt><dd>{{ order.ship_to.address }}</dd></div></dl>
+  <div class="table-scroll"><table><thead><tr><th>Product</th><th>Ordered</th><th>Shipped</th><th class="numeric">Unit price</th><th class="numeric">Total</th></tr></thead>
+    <tbody>{% for line in lines %}<tr><td><strong>{{ line.product.name }}</strong><small class="mono">{{ line.product_id }}</small></td><td>{{ line.qty_ordered }} {{ line.product.sell_uom }}</td><td>{{ line.qty_shipped }} {{ line.product.sell_uom }}</td><td class="numeric">{{ line.unit_price|usd }}</td><td class="numeric">{{ line.extended|usd }}</td></tr>{% empty %}<tr><td colspan="5">No order lines.</td></tr>{% endfor %}</tbody>
+    <tfoot><tr><th colspan="4">Order total</th><td class="numeric">{{ total|usd }}</td></tr></tfoot>
+  </table></div>
+</section>
+<section class="panel padded control-section"><h2>Associated proposals</h2><ul class="plain-list">
+  {% for proposal in related %}<li><a href="{% url 'console:case' proposal.case_id %}#proposal-{{ proposal.pk }}">{{ proposal.case.title }}</a> · {{ proposal.action|readable }} <span class="badge {{ proposal.status }}">{{ proposal.status|readable }}</span></li>{% empty %}<li>No proposals linked to this ERP order.</li>{% endfor %}
+</ul></section>
+{% endblock %}

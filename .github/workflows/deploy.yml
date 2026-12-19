@@ -1,0 +1,37 @@
+name: Deploy
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: production-release, cancel-in-progress: false}
+jobs:
+  verify:
+    uses: ./.github/workflows/check.yml
+  publish:
+    needs: verify
+    if: vars.O2C_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
+      O2C_OPERATOR_PASSWORD: ${{ secrets.O2C_OPERATOR_PASSWORD }}
+      O2C_APPROVER_PASSWORD: ${{ secrets.O2C_APPROVER_PASSWORD }}
+      O2C_PUBLIC_ORIGIN: ${{ vars.O2C_PUBLIC_ORIGIN }}
+      QSTASH_TOKEN: ${{ secrets.QSTASH_TOKEN }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "0.14.0"}
+      - run: uv sync --frozen
+      - run: uv run python manage.py migrate --noinput && uv run python manage.py import_pack && uv run python manage.py bootstrap_users
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npx --yes vercel@69.5.1 deploy --yes --prod --token "$VERCEL_TOKEN"
+      - run: curl --fail --retry 4 --retry-all-errors "$O2C_PUBLIC_ORIGIN/healthz"
+      - if: env.QSTASH_TOKEN != ''
+        run: uv run python manage.py configure_scheduler
+      - run: uv run python ops/queue_smoke.py

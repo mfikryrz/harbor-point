@@ -1,0 +1,7 @@
+{% extends "console/base.html" %}{% load console_format %}
+{% block title %}{{ email.email_id }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'console:inbox' %}">← Order inbox</a>
+<header class="hero"><div><h1>{{ email.email_id }}</h1><p>{% if job.state == "parked" %}Processing stopped after {{ job.attempts }} attempts. Last error: {{ job.error }}. <a href="{% url 'console:controls' %}">Open job controls</a>.{% else %}Awaiting case processing. The original message is available below.{% endif %}</p></div><span class="badge {{ job.state|default:'pending' }}">{{ job.state|default:"pending"|readable }}</span></header>
+<section class="panel padded measure" aria-label="Original email">{% include "console/source.html" %}</section>
+{% endblock %}

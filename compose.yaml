@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: harbor
+      POSTGRES_PASSWORD: harbor
+      POSTGRES_DB: harbor
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U harbor]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    volumes: [harbor_data:/var/lib/postgresql/data]
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://harbor:harbor@db/harbor
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py import_pack && python manage.py bootstrap_users && python manage.py runserver 0.0.0.0:8000 --noreload"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: {db: {condition: service_healthy}}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  worker:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://harbor:harbor@db/harbor
+    command: ["python","manage.py","drain_jobs","--watch"]
+    depends_on: {web: {condition: service_healthy}}
+volumes:
+  harbor_data:

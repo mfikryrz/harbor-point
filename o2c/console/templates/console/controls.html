@@ -1,0 +1,28 @@
+{% extends "console/base.html" %}
+{% block title %}Automation controls{% endblock %}
+{% block content %}
+<header class="hero"><div><h1>Automation controls</h1><p>Pause an affected flow to send its decisions to operator review. Record the passing regression before resuming it.</p></div></header>
+<section class="panel padded">
+  <div class="section-line"><h2>Decision flows</h2><a href="{% url 'console:activity' %}?reported=1">View reported decisions →</a></div>
+  <ul class="flow-list">{% for flow in flows %}<li>
+    <div><h3>{{ flow.label }}</h3>{% if flow.record %}<p class="muted">{{ flow.record.reason }} · {{ flow.record.updated_by|default:"System" }} · {{ flow.record.updated_at|date:"M j, Y · H:i T" }}</p>{% endif %}</div>
+    <span class="badge {% if flow.enabled %}released{% else %}blocked{% endif %}">{% if flow.enabled %}Enabled{% else %}Paused{% endif %}</span>
+    {% if can_manage_flow %}<details class="flow-change"><summary class="btn small secondary">{% if flow.enabled %}Pause flow{% else %}Resume flow{% endif %}</summary>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="{{ flow.key }}"><input type="hidden" name="enable" value="{% if flow.enabled %}no{% else %}yes{% endif %}">
+        <label for="flow-reason-{{ flow.key }}">{% if flow.enabled %}Confirmed fault{% else %}Fix and passing regression{% endif %}</label><textarea id="flow-reason-{{ flow.key }}" name="reason" rows="2" required maxlength="2000"></textarea>
+        <button type="submit" class="btn small">Confirm {% if flow.enabled %}pause{% else %}resume{% endif %}</button>
+      </form>
+    </details>{% endif %}
+  </li>{% endfor %}</ul>
+</section>
+<section class="panel padded control-section">
+  <h2>Parked jobs <span class="count">{{ parked|length }}</span></h2>
+  {% if parked %}<div class="table-scroll"><table><thead><tr><th>Job</th><th>Attempts</th><th>Last error</th><th>Action</th></tr></thead><tbody>
+  {% for job in parked %}<tr><td>{% if job.kind == "email" %}<a href="{% url 'console:email' job.source %}">{{ job.source }}</a>{% else %}Notification {{ job.source }}{% endif %}</td><td>{{ job.attempts }}</td><td>{{ job.error }}</td><td>
+    <form method="post" action="{% url 'console:retry_job' job.pk %}">{% csrf_token %}<button type="submit" class="btn small secondary">Retry job</button></form>
+  </td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">No jobs are waiting for a manual retry.</p>{% endif %}
+</section>
+{% if changes %}<section class="panel padded control-section">
+  <h2>Control history</h2><ul class="timeline">{% for change in changes %}<li class="event"><div class="event-line"><strong>{{ change.action }}</strong><time>{{ change.created_at|date:"M j, Y · H:i T" }}</time></div><p>{{ change.actor }} · {{ change.reason }}</p></li>{% endfor %}</ul>
+</section>{% endif %}
+{% endblock %}

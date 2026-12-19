@@ -1,0 +1,23 @@
+from django.urls import path
+
+from . import views
+
+app_name = "console"
+
+urlpatterns = [
+    path("", views.inbox, name="inbox"),
+    path("login/", views.ConsoleLogin.as_view(), name="login"),
+    path("logout/", views.sign_out, name="logout"),
+    path("emails/<str:email_id>/", views.email_detail, name="email"),
+    path("orders/<str:so_number>/", views.order_detail, name="order"),
+    path("cases/<int:pk>/", views.case_detail, name="case"),
+    path("proposals/<int:pk>/edit/", views.edit, name="edit"),
+    path("proposals/<int:pk>/receipt/", views.receipt, name="receipt"),
+    path("proposals/<int:pk>/<str:command>/", views.command, name="command"),
+    path("cases/<int:pk>/report/", views.report, name="report"),
+    path("pricing/", views.pricing, name="pricing"),
+    path("mailbox/", views.mailbox, name="mailbox"),
+    path("activity/", views.activity, name="activity"),
+    path("controls/jobs/<int:pk>/retry/", views.retry_job, name="retry_job"),
+    path("controls/", views.controls, name="controls"),
+]

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "django",
+  "regions": [
+    "iad1"
+  ],
+  "functions": {
+    "config/wsgi.py": {
+      "maxDuration": 180
+    }
+  },
+  "git": {
+    "deploymentEnabled": false
+  },
+  "crons": [
+    {
+      "path": "/internal/jobs/tick",
+      "schedule": "0 8 * * *"
+    }
+  ]
+}
