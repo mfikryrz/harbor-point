@@ -1,4 +1,4 @@
-<article class="source">
+<article class="source" id="source-{{ email.email_id }}">
   <div class="section-line"><span class="eyebrow">{{ email.email_id }}</span><time datetime="{{ email.received_at|date:'c' }}">{{ email.received_at|date:"M j, Y · H:i T" }}</time></div>
   <h3>{{ email.subject|default:"(No subject)" }}</h3>
   <div class="sender">{{ email.sender_name }}<small>{{ email.sender }}</small></div>

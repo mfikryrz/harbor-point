@@ -297,6 +297,15 @@ def process_email(email_id, *, provider=None, model=None):
         email.save(update_fields=["case", "status"])
         audit = result.audit(email.pk)
         audit["model_intents"] = [r.intent for r in result.interpretation.requests]
+        audit["interpreted_requests"] = [
+            {
+                "intent": request.intent,
+                "destination": request.destination,
+                "summary": request.evidence,
+                "lines": [{"source": item.evidence} for item in request.items],
+            }
+            for request in result.interpretation.requests
+        ]
         if support_quotes:
             audit["source_routing"] = support_quotes
         log_event(case, "agent_interpretation", detail=audit)

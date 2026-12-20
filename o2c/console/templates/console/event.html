@@ -2,7 +2,16 @@
 <li class="event">
   <div class="event-line"><strong>{{ event.kind|readable }}</strong><time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"M j, Y · H:i:s T" }}</time></div>
   <p>{{ event.actor }}{% if event.proposal_id %} · Proposal #{{ event.proposal_id }}{% endif %}{% if show_case %} · <a href="{% url 'console:case' event.case_id %}">{{ event.case.title }}</a>{% endif %}</p>
-  {% if event.detail %}<details><summary>Event details</summary>
+  {% if event.kind == "agent_interpretation" %}
+  {% for request in event.requests_read %}
+  <div class="interpretation"><p><strong>{{ request.headline }}</strong>{% if request.destination %} · {{ request.destination }}{% endif %}</p>
+    {% if request.lines %}<ul>{% for line in request.lines %}<li>{{ line }}</li>{% endfor %}</ul>
+      {% if request.excerpt %}<details><summary>Supporting text</summary><blockquote>{{ request.excerpt }}</blockquote></details>{% endif %}
+    {% elif request.excerpt %}<blockquote>{{ request.excerpt }}</blockquote>{% endif %}
+  </div>
+  {% empty %}<p>No request description was recorded for this event.</p>{% endfor %}
+  {% if event.detail.email_id %}<a href="{% url 'console:case' event.case_id %}#source-{{ event.detail.email_id }}">Read email {{ event.detail.email_id }}</a>{% endif %}
+  {% elif event.detail %}<details><summary>Event details</summary>
     {% detail_values event.detail %}
   </details>{% endif %}
 </li>

@@ -22,6 +22,7 @@ from o2c.workflow.models import AuditEvent, Case, Email, Notification, Proposal
 from o2c.workflow.pricing import price_bounds
 
 from .forms import DraftForm, DraftLines
+from .interpretations import attach_interpretations
 
 OPEN = ("draft", "review", "price_review", "blocked")
 REVIEW = ("review", "draft", "price_review")
@@ -194,12 +195,14 @@ def case_context(case, *, error=""):
     shortage_ids = {notice.proposal_id for notice in notices if notice.dedupe_key.startswith("shortage:")}
     for proposal in proposals:
         proposal.allow_receipt = proposal.editable and proposal.pk in shortage_ids
+    events = list(case.events.order_by("-created_at", "-pk"))
+    attach_interpretations(events, ((p.case_id, p.source_email_id, p.evidence) for p in proposals))
     return {
         "case": case,
         "source_emails": case.emails.order_by("received_at", "pk"),
         "proposals": proposals,
         "summary": case_summary(proposals),
-        "events": case.events.order_by("-created_at", "-pk"),
+        "events": events,
         "notices": notices,
         "error": error,
     }
@@ -409,7 +412,9 @@ def activity(request):
         events = events.filter(Q(kind__icontains=q) | Q(actor__icontains=q) | Q(case__title__icontains=q))
     if request.GET.get("reported") == "1":
         events = events.filter(kind="decision_reported")
-    return render_page(request, "activity", {"entries": page(request, events, 30), "q": q, "reported": request.GET.get("reported") == "1"})
+    entries = page(request, events, 30)
+    attach_interpretations(entries.object_list)
+    return render_page(request, "activity", {"entries": entries, "q": q, "reported": request.GET.get("reported") == "1"})
 
 
 @operator_page
