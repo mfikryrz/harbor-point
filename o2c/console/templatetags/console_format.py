@@ -83,3 +83,59 @@ def release_line_total(line):
         return Decimal(str(line["price"])) * Decimal(str(line["quantity"]))
     except (InvalidOperation, KeyError, TypeError):
         return None
+
+
+def _draft_value(field, value):
+    if value is None or value == "":
+        return "Not set"
+    if field in ("unit_price", "requested_price"):
+        return usd(value)
+    if field == "status":
+        return readable(value)
+    return str(value)
+
+
+def _draft_changes(before, after, fields):
+    changes = []
+    for field, label in fields.items():
+        old, new = before.get(field), after.get(field)
+        if old == new:
+            continue
+        changes.append((label, _draft_value(field, old), _draft_value(field, new)))
+    return changes
+
+
+def _draft_issues(before, after, key):
+    old, new = before.get(key) or [], after.get(key) or []
+    return ([issue for issue in old if issue not in new], [issue for issue in new if issue not in old])
+
+
+@register.inclusion_tag("console/draft_edit_event.html")
+def draft_edit_event(detail):
+    before, after = detail["before"], detail["after"]
+    groups = []
+
+    def add_group(label, old, new, fields, issue_key):
+        changes = _draft_changes(old, new, fields)
+        cleared, added = _draft_issues(old, new, issue_key)
+        if changes or cleared or added:
+            groups.append({"label": label, "changes": changes, "cleared": cleared, "added": added})
+
+    add_group("Order details", before, after, {
+        "customer": "Account", "ship_to": "Delivery location", "customer_po": "Customer PO",
+        "requested_date": "Requested delivery date", "target_order": "Referenced order",
+        "target_version": "Referenced order version", "status": "Status",
+    }, "reasons")
+    old_lines = {line["id"]: line for line in before.get("lines", [])}
+    new_lines = {line["id"]: line for line in after.get("lines", [])}
+    for number, key in enumerate(dict.fromkeys([*new_lines, *old_lines]), start=1):
+        old, new = old_lines.get(key, {}), new_lines.get(key, {})
+        label = f"Line {number}"
+        sku = new.get("product_id") or old.get("product_id")
+        if sku:
+            label += f" · {sku}"
+        add_group(label, old, new, {
+            "product_id": "SKU", "quantity": "Quantity", "unit_price": "ERP unit price",
+            "requested_price": "Proposed unit price",
+        }, "issues")
+    return {"detail": detail, "groups": groups, "status": after.get("status")}

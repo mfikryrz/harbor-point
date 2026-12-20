@@ -1,0 +1,30 @@
+{% load console_format %}
+<div class="draft-edit-record">
+  <div class="release-heading"><strong>Draft{% if detail.proposal_version %} v{{ detail.proposal_version }}{% endif %}</strong>
+    {% if status %}<span class="badge {{ status }}">{{ status|readable }}</span>{% endif %}
+  </div>
+  {% for group in groups %}
+    <section class="release-section"><strong>{{ group.label }}</strong>
+      {% if group.changes %}
+        <table class="draft-diff" aria-label="Changes to {{ group.label }}"><thead>
+          <tr><th scope="col">Field</th><th scope="col">Before</th><th scope="col">After</th></tr>
+        </thead><tbody>
+        {% for field, old, new in group.changes %}
+          <tr><th scope="row">{{ field }}</th><td>{{ old }}</td><td>{{ new }}</td></tr>
+        {% endfor %}
+        </tbody></table>
+      {% endif %}
+      {% if group.cleared or group.added %}
+        <details><summary>{% if group.cleared %}{{ group.cleared|length }} review issue{{ group.cleared|length|pluralize }} resolved{% endif %}{% if group.cleared and group.added %} · {% endif %}{% if group.added %}{{ group.added|length }} review issue{{ group.added|length|pluralize }} added{% endif %}</summary>
+          <ul>{% for issue in group.cleared %}<li>Resolved · {{ issue }}</li>{% endfor %}{% for issue in group.added %}<li>Added · {{ issue }}</li>{% endfor %}</ul>
+        </details>
+      {% endif %}
+    </section>
+  {% empty %}<p class="release-section">Saved with the same order details and line values.</p>{% endfor %}
+  {% if detail.operator_note or detail.customer_confirmed != None %}
+    <div class="release-section">
+      {% if detail.operator_note %}<strong>Operator’s note</strong><p class="note">{{ detail.operator_note }}</p>{% endif %}
+      {% if detail.customer_confirmed != None %}<small>Customer confirmation checkbox · {{ detail.customer_confirmed|yesno:"Checked,Unchecked" }}</small>{% endif %}
+    </div>
+  {% endif %}
+</div>

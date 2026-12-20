@@ -13,6 +13,8 @@
   {% if event.detail.email_id %}<a href="{% url 'console:case' event.case_id %}#source-{{ event.detail.email_id }}">Read email {{ event.detail.email_id }}</a>{% endif %}
   {% elif event.kind == "order_released" and event.detail.after.order %}
     {% include "console/release_event.html" with release=event.detail order=event.detail.after only %}
+  {% elif event.kind == "draft_edited" and event.detail.before and event.detail.after %}
+    {% draft_edit_event event.detail %}
   {% elif event.detail %}<details><summary>Event details</summary>
     {% detail_values event.detail %}
   </details>{% endif %}

@@ -300,7 +300,11 @@ input[type=checkbox] { width: 1.05rem; height: 1.05rem; accent-color: var(--teal
 .evidence blockquote { margin: .5rem 0; padding-left: .75rem; border-left: 2px solid #a4b8b2; white-space: pre-line }
 @media (max-width: 650px) { .detail-fields { display: block } .detail-fields dd { margin-bottom: .5rem } }
 
-.release-record { margin-top: .65rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.release-record, .draft-edit-record { margin-top: .65rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.draft-edit-record { overflow-wrap: anywhere }
+.draft-diff { table-layout: fixed; margin-block: .35rem }
+.draft-diff :is(th,td) { padding: .35rem .25rem; white-space: normal; text-align: left }
+.draft-edit-record .note { white-space: pre-wrap }
 .release-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem 1rem; padding: .7rem .85rem; background: #edf2ec }
 .release-heading > div { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .55rem }
 .release-total span { font-size: .8rem; color: var(--muted) }
