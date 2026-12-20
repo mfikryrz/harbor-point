@@ -260,3 +260,39 @@ def undo_revision(proposal_id, version, user, note=""):
         "reverses_event": event.pk, "before": event.detail["after"], "after": _snapshot(order),
         "inventory_deltas": changes, "operator_note": note,
     })
+
+
+def new_order_obstacles(proposal, lines, total):
+    """Read-only guidance for the operator. The transaction still locks and rechecks ERP rows."""
+    if proposal.action != "create" or not proposal.customer_id:
+        return []
+    result = []
+    customer = proposal.customer
+    if customer.status != "ACTIVE":
+        result.append("Account on credit hold. Credit control must release the hold.")
+    elif total is not None:
+        remaining = customer.credit_limit - customer.open_balance - customer.committed_credit
+        if total > remaining:
+            result.append(f"Order exceeds the remaining credit of USD {remaining:,.2f}. Contact credit control.")
+    if proposal.requested_date and proposal.requested_date < proposal.business_date:
+        result.append("The requested date has passed. Confirm a new delivery date.")
+    totals = Counter()
+    for line in lines:
+        if not line.product_id:
+            continue
+        if line.product.status != "ACTIVE":
+            result.append(f"{line.product_id} is discontinued. Confirm an active replacement with the buyer.")
+        if line.product_id in totals:
+            result.append(f"Combine the duplicate lines for {line.product_id}.")
+        totals[line.product_id] += line.quantity or 0
+    stocks = Inventory.objects.in_bulk(totals.keys())
+    for sku, qty in totals.items():
+        if sku not in stocks:
+            result.append(f"Stock for {sku} is unavailable. Check the ERP record.")
+        elif qty > stocks[sku].available:
+            result.append(f"{sku} needs {qty} selling units. Only {stocks[sku].available} are available now.")
+    try:
+        _check_duplicate(proposal)
+    except LedgerError as exc:
+        result.append(str(exc))
+    return result

@@ -22,10 +22,19 @@ if (draft) {
 
   function updateTotals() {
     let totalCents = 0;
-    let allKnown = rows.length > 0;
+    let allKnown = rows.some(row => !row.querySelector("[name$='-remove']").checked);
     for (const row of rows) {
+      const removed = row.querySelector("[name$='-remove']").checked;
+      row.classList.toggle("removed", removed);
+      if (removed) {
+        row.querySelector("[data-line-total]").textContent = "Excluded";
+        continue;
+      }
       const quantityInput = row.querySelector("input[name$='-quantity']");
       const quantity = Number(quantityInput.value);
+      const pack = row.querySelector("[data-pack]").textContent.match(/^(\d+) (bags|boxes|rolls|napkins|cups|containers|liners|packs)\b/);
+      row.querySelector("[data-physical]").textContent = pack && Number.isInteger(quantity) && quantity > 0
+        ? (Number(pack[1]) * quantity).toLocaleString("en-US") + " " + pack[2] + " in total" : "";
       const proposed = row.querySelector("input[name$='-requested_price']").value;
       const price = proposed || row.dataset.price;
       const known = price !== "" && Number.isFinite(Number(price)) && Number(price) >= 0 && Number.isInteger(quantity)
@@ -82,13 +91,70 @@ if (draft) {
   draft.addEventListener("input", event => {
     if (event.target.matches("input[type=number]")) updateTotals();
   });
+  function showRequirements() {
+    const adds = rows.some(row => !row.querySelector("[name$='-line_id']").value && !row.querySelector("[name$='-remove']").checked);
+    const removes = rows.some(row => row.querySelector("[name$='-line_id']").value && row.querySelector("[name$='-remove']").checked);
+    const needsNote = adds || removes || draft.querySelector("input[type=checkbox]:checked") || draft.querySelector("blockquote");
+    const hint = draft.querySelector("[data-note-help]");
+    hint.textContent = adds || removes
+      ? "Required for adding or removing items — check customer confirmation and record what the buyer confirmed."
+      : needsNote ? "Verification note required. Record who confirmed the details and what changed."
+      : "Record your evidence when resolving issues, changing identity or updating prices.";
+    hint.classList.toggle("issue-text", Boolean(needsNote));
+  }
+
+  draft.querySelector("[data-add-line]")?.addEventListener("click", () => {
+    const count = draft.elements["lines-TOTAL_FORMS"];
+    const template = document.getElementById("new-line");
+    const row = template.content.firstElementChild.cloneNode(true);
+    for (const item of row.querySelectorAll("[id],[name],[for]")) {
+      for (const attr of ["id", "name", "for"]) {
+        if (item.hasAttribute(attr)) item.setAttribute(attr, item.getAttribute(attr).replaceAll("__prefix__", count.value));
+      }
+    }
+    count.value = String(Number(count.value) + 1);
+    draft.querySelector("[data-no-items]")?.remove();
+    template.before(row);
+    rows.push(row);
+    configure(row);
+    showRequirements();
+    row.querySelector("select").focus();
+    if (rows.length >= 50) draft.querySelector("[data-add-line]").disabled = true;
+  });
+  draft.addEventListener("change", () => { updateTotals(); showRequirements(); });
   showCustomerAddresses();
-  for (const row of rows) {
+  showRequirements();
+  function configure(row) {
     row.querySelector("select").addEventListener("change", () => refreshReference(row));
     if (!row.dataset.price) refreshReference(row);
   }
+  rows.forEach(configure);
   updateTotals();
+  const error = draft.querySelector(".errorlist");
+  if (error) { error.tabIndex = -1; error.focus(); }
   window.addEventListener("pageshow", event => {
     if (event.persisted) rows.forEach(refreshReference);
   });
 }
+
+// Only poll the transient queue step. Never discard an in-progress operator edit.
+document.querySelectorAll("[data-refresh]").forEach(link => {
+  let remaining = 6;
+  let changed = false;
+  document.addEventListener("input", () => { changed = true; }, {once: true});
+  async function check() {
+    if (changed || !link.isConnected || !remaining--) return;
+    try {
+      const response = await fetch(location.href, {cache: "no-store"});
+      if (!response.ok || response.redirected) return;
+      const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+      const waiting = [...doc.querySelectorAll("[data-refresh]")].some(item => item.dataset.refresh === link.dataset.refresh);
+      if (!waiting && !changed) {
+        location.reload();
+        return;
+      }
+    } catch { /* The ordinary refresh link remains available. */ }
+    setTimeout(check, 3000);
+  }
+  setTimeout(check, 2000);
+});

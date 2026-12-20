@@ -3,12 +3,13 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
+from django.utils import timezone
 
 from o2c.erp.models import Address, Customer, Product, SalesOrder
 from o2c.jobs.services import wake_after_commit
 from o2c.workflow.commands import LedgerError, begin, can_operate, ensure_editable, log_event, source_accounts
 from o2c.workflow.ledger import release, undo_revision
-from o2c.workflow.models import Notification
+from o2c.workflow.models import Notification, ProposalLine
 from o2c.workflow.receiving import record_receipt
 from o2c.workflow.pricing import approve_price, effective_price, money, reference_price, submit_price
 
@@ -120,12 +121,33 @@ def _edit_lines(p, changes, note, confirmed):
     rows = {line.pk: line for line in p.lines.select_for_update().order_by("pk")}
     # The intake tool persists its source evidence and proposal lines in the same order.
     # An explicit buyer SKU is still evidence when its description prevented an initial match.
-    for row, source in zip(rows.values(), p.evidence.get("lines", [])):
+    sources = p.evidence.get("lines", [])
+    positions = p.evidence.get("source_positions", {str(key): i for i, key in enumerate(rows)})
+    for row in rows.values():
+        index = positions.get(str(row.pk))
+        source = sources[index] if index is not None and index < len(sources) else {}
         product_basis.setdefault(str(row.pk), row.product_id or source.get("explicit_sku"))
     seen = set()
     for patch in changes:
-        if set(patch) - {"id", "product_id", "quantity", "requested_price", "resolve_issues"}:
+        if set(patch) - {"id", "product_id", "quantity", "requested_price", "resolve_issues", "remove"}:
             raise LedgerError("invalid", "Unknown draft line field.")
+        if patch.get("id") is None:
+            if p.action not in ("create", "revise") or patch.get("remove"):
+                raise LedgerError("invalid", "Only order drafts can receive new items.")
+            _require_buyer_confirmation(confirmed, note, "adding products")
+            qty = _integer(patch.get("quantity"))
+            product = _optional(Product, patch.get("product_id"), "product")
+            if not product or product.status != "ACTIVE" or not qty:
+                raise LedgerError("invalid", "Add an active product and a positive selling-unit quantity.")
+            price = patch.get("requested_price")
+            line = ProposalLine.objects.create(
+                proposal=p, product=product, quantity=qty, description=product.name,
+                requested_price=money(price) if price not in ("", None) else None,
+            )
+            rows[line.pk] = line
+            product_basis[str(line.pk)] = product.pk
+            seen.add(line.pk)
+            continue
         try:
             line = rows[int(patch["id"])]
         except (TypeError, ValueError, KeyError) as exc:
@@ -133,6 +155,11 @@ def _edit_lines(p, changes, note, confirmed):
         if line.pk in seen:
             raise LedgerError("invalid", "Each draft line may be edited once in a command.")
         seen.add(line.pk)
+        if patch.get("remove"):
+            _require_buyer_confirmation(confirmed, note, "removing a draft line")
+            rows.pop(line.pk)
+            line.delete()
+            continue
         if "product_id" in patch:
             basis = product_basis.get(str(line.pk)) or line.product_id
             product = _optional(Product, patch["product_id"], "product")
@@ -158,7 +185,13 @@ def _edit_lines(p, changes, note, confirmed):
             if not note:
                 raise LedgerError("invalid", "Record what was verified before clearing line issues.")
             line.issues = []
-    p.evidence = {**p.evidence, "verified_line_products": product_basis}
+    p.evidence = {**p.evidence, "verified_line_products": product_basis, "source_positions": positions}
+    if p.action in ("create", "revise") and not rows and not p.reasons:
+        raise LedgerError("invalid", "Add the confirmed items before clearing all order issues.")
+    if any(x.get("id") is None for x in changes):
+        products = [row.product_id for row in rows.values() if row.product_id]
+        if len(products) != len(set(products)):
+            raise LedgerError("invalid", "Combine duplicate products into one confirmed quantity.")
     # Header changes (customer/target order) can change every line's reference price.
     for line in rows.values():
         line.unit_price = reference_price(p, line) if p.customer_id and line.product_id else None
@@ -166,15 +199,32 @@ def _edit_lines(p, changes, note, confirmed):
 
 
 @transaction.atomic
-def edit_draft(proposal_id, version, user, *, header=None, lines=None, note=""):
+def edit_draft(proposal_id, version, user, *, header=None, lines=None, note="", reply_id=None, from_order=""):
     header = header or {}
     lines = lines or []
     note = note.strip()
-    cmd = begin(proposal_id, version, user, "edit", [header, lines, note])
+    cmd = begin(proposal_id, version, user, "edit", [header, lines, note, reply_id, from_order])
     if cmd.replay:
         return cmd.proposal
     p = cmd.proposal
     ensure_editable(p)
+    from .clarifications import current, history
+    q = p.questions.select_for_update().filter(closed_at=None).first()
+    if q or reply_id:
+        if not q or q.pk != reply_id or not q.received_at or not current(p, q) or not note:
+            raise LedgerError("conflict", "Review the latest customer reply or close the open question first.")
+        if header.get("customer_id", p.customer_id) != q.customer_id:
+            raise LedgerError("identity", "The customer must match the reply.")
+        q.closed_at, q.outcome = timezone.now(), "Reviewed in draft"
+        q.save()
+    if from_order:
+        if (not any(o.reusable and o.pk == from_order for o in history(p))
+                or header.get("customer_id", p.customer_id) != p.customer_id
+                or header.get("ship_to_id", p.ship_to_id) != p.ship_to_id):
+            raise LedgerError("invalid", "The referenced order cannot be reused at this destination.")
+        _require_buyer_confirmation(header.get("customer_confirmed"), note, "a repeat order")
+    if (reply_id or from_order) and lines and not any(not c.get("remove") for c in lines):
+        raise LedgerError("invalid", "Include at least one confirmed product.")
     before = _draft_state(p)
     _edit_header(p, header, note)
     _edit_lines(p, lines, note, header.get("customer_confirmed", False))
@@ -183,6 +233,7 @@ def edit_draft(proposal_id, version, user, *, header=None, lines=None, note=""):
     # An operator's partially edited draft is never auto-released in the background.
     p.status = "review"
     return cmd.finish("draft_edited", {"before": before, "after": _draft_state(p), "operator_note": note,
+                                     "reply_id": reply_id, "from_order": from_order,
                                      "customer_confirmed": header.get("customer_confirmed") is True})
 
 
@@ -194,6 +245,7 @@ def reject(proposal_id, version, user, note=""):
     p = cmd.proposal
     ensure_editable(p)
     p.status = "rejected"
+    p.questions.filter(closed_at=None).update(closed_at=timezone.now(), outcome="Proposal rejected")
     p.price_approved_version = None
     p.price_approved_by = ""
     result = cmd.finish("proposal_rejected", {"operator_note": note})

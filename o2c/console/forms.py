@@ -47,7 +47,7 @@ class DraftForm(forms.Form):
         self.fields["ship_to"].queryset = Address.objects.select_related("customer").order_by("customer__name", "name")
         if action in ("revise", "cancel"):
             customer_id = self.data.get("customer") if self.is_bound else self.initial.get("customer")
-            self.fields["target_order"].queryset = SalesOrder.objects.filter(customer_id=customer_id).order_by("-order_date", "pk")
+            self.fields["target_order"].queryset = SalesOrder.objects.filter(customer_id=customer_id, status__in=("OPEN", "PARTIALLY_SHIPPED")).order_by("-order_date", "pk")
         else:
             del self.fields["target_order"]
 
@@ -64,7 +64,8 @@ class DraftForm(forms.Form):
 
 
 class DraftLineForm(forms.Form):
-    line_id = forms.IntegerField(min_value=1, widget=forms.HiddenInput)
+    line_id = forms.IntegerField(required=False, min_value=1, widget=forms.HiddenInput)
+    remove = forms.BooleanField(required=False, label="Remove from draft")
     product = ProductChoice(queryset=Product.objects.none(), required=False, empty_label="Select SKU")
     quantity = forms.IntegerField(required=False, min_value=0, max_value=2_147_483_647)
     requested_price = forms.DecimalField(
@@ -82,6 +83,8 @@ class DraftLineForm(forms.Form):
 
     def clean(self):
         values = super().clean()
+        if values.get("remove"):
+            return values
         if values.get("resolve_issues"):
             if not values.get("product") and "product" not in self.errors:
                 self.add_error("product", "Select a SKU before resolving this line.")
@@ -90,4 +93,4 @@ class DraftLineForm(forms.Form):
         return values
 
 
-DraftLines = forms.formset_factory(DraftLineForm, extra=0)
+DraftLines = forms.formset_factory(DraftLineForm, extra=0, max_num=50, validate_max=True, absolute_max=50)

@@ -1,6 +1,7 @@
 import gzip
 import json
 from pathlib import Path
+from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 from o2c.erp.models import Customer
@@ -33,6 +34,7 @@ class Command(BaseCommand):
         if (marker and marker.digest != seeds[0]) or (not marker and (Email.objects.exists() or Customer.objects.exists())):
             raise CommandError("This database contains data from a different or untracked source.")
         restore_rows(rows)
+        call_command("reconcile_reviews", apply=True, stdout=self.stdout)
         if Email.objects.filter(status="processed").count()!=40:
             raise CommandError("Incomplete archive; rolling back.")
         Notification.objects.filter(status="delivered_simulated").update(status="pending", delivered_at=None)

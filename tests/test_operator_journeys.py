@@ -1,5 +1,6 @@
 """Browser journeys on an isolated copy of the reviewer dataset."""
 import os
+import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -434,3 +435,111 @@ def test_case_title_and_unverified_units_use_buyer_evidence(desk):
     expect(page.get_by_text("Enter the confirmed quantity in ERP selling units.")).to_be_visible()
     expect(page.get_by_text("Select a SKU before resolving this line.")).to_be_visible()
     assert in_db(lambda: Proposal.objects.get(source_email_id="E037").version) == 1
+
+
+def viewport_check(page, widths=(1280, 768, 390, 360, 320)):
+    for width in widths:
+        page.set_viewport_size({"width": width, "height": 844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (page.url, width)
+
+
+def test_maria_comparison_question_reply_and_release(desk):
+    page, origin = desk
+    login(page, origin)
+    page.goto(origin + "/emails/E036/")
+    expect(page.locator(".comparison .varies")).to_contain_text("Dinner Napkins")
+    expect(page.locator(".comparison .varies")).to_contain_text("4 CS")
+    expect(page.locator(".comparison a", has_text="SO-HP-")).to_have_count(0)
+    viewport_check(page)
+    page.get_by_role("link", name="Use SO-24053 as draft").click()
+    expect(page.locator("[data-grand-total]")).to_have_text("$1,210.00")
+    page.get_by_role("link", name="Cancel", exact=True).click()
+    page.get_by_text("Request clarification", exact=True).click()
+    question = page.get_by_label("Question for the buyer")
+    for term in ["Maria", "SO-24053", "SO-24054", "4 CS", "Friday", "10 CS"]:
+        expect(question).to_have_value(re.compile(term))
+    question.fill(question.input_value() + "\nPlease confirm Pier Street.")
+    button(page, "Send question").click()
+    expect(page.get_by_text("Awaiting reply", exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name="Edit draft")).to_have_count(0)
+    in_db(lambda: call_command("drain_jobs"))
+    page.get_by_role("link", name="Open simulated mailbox").click()
+    expect(page.locator(".mail-body")).to_contain_text("Please confirm Pier Street.")
+    page.get_by_label("Simulate reply from maria").fill("Repeat SO-24054, please.")
+    viewport_check(page)
+    button(page, "Send simulated reply").click()
+    expect(page.locator(".answer")).to_contain_text("Repeat SO-24054")
+    in_db(lambda: call_command("drain_jobs"))
+    page.goto(origin + "/?state=answered")
+    expect(page.locator(".inbox-table tbody tr")).to_have_count(1)
+    page.locator(".row-link").click()
+    expect(page.locator(".exchange")).to_contain_text("Agent check")
+    page.get_by_role("link", name="Review reply and draft").click()
+    expect(page.locator("fieldset")).to_have_count(4)
+    expect(page.locator("[data-grand-total]")).to_have_text("$1,418.00")
+    viewport_check(page)
+    page.get_by_label("I verified and resolved the open order issues.").check()
+    page.get_by_label("The customer confirmed").check()
+    page.get_by_label("Verification note").fill("Maria confirmed SO-24054 for Friday at Pier Street.")
+    button(page, "Apply to draft").click()
+    expect(button(page, "Approve and release")).to_be_visible()
+    assert in_db(SalesOrder.objects.count) == 21
+    button(page, "Approve and release").click()
+    expect(page.locator(".release-total")).to_contain_text("$1,418.00")
+    assert in_db(SalesOrder.objects.count) == 22
+    assert in_db(lambda: Inventory.objects.get(pk="HPS-1407").available) == 16
+    assert in_db(lambda: SalesOrder.objects.get(pk="SO-24054").status) == "SHIPPED"
+    assert in_db(lambda: Customer.objects.get(pk="C001").committed_credit) == 672 + 1418
+    assert in_db(Email.objects.count) == 40
+
+
+def test_missing_po_can_add_and_remove_lines_without_blank_approval(desk):
+    page, origin = desk
+    login(page, origin)
+    page.goto(origin + "/emails/E023/")
+    open_edit(page)
+    page.get_by_label("I verified and resolved the open order issues.").check()
+    page.get_by_label("Verification note").fill("Received the buyer's confirmation.")
+    button(page, "Save draft").click()
+    expect(page.locator(".errorlist")).to_contain_text("Add the confirmed items")
+    for sku in ("HPS-1407", "HPS-1408"):
+        button(page, "+ Add product").click()
+        page.locator("fieldset").last.get_by_label("Product").select_option(sku)
+        page.locator("fieldset").last.get_by_label("Quantity").fill("2")
+    expect(page.locator("[data-grand-total]")).to_have_text("$194.00")
+    page.get_by_label("The customer confirmed").check()
+    button(page, "Save draft").click()
+    expect(page.locator(".lines tbody tr")).to_have_count(2)
+    open_edit(page)
+    page.locator("fieldset").first.get_by_label("Remove from draft").check()
+    expect(page.locator("[data-grand-total]")).to_have_text("$90.00")
+    page.get_by_label("The customer confirmed").check()
+    page.get_by_label("Verification note").fill("Buyer removed the napkins from the confirmed PO.")
+    button(page, "Save draft").click()
+    expect(page.locator(".lines tbody tr")).to_have_count(1)
+    button(page, "Approve and release").click()
+    expect(page.locator(".release-total")).to_contain_text("$90.00")
+
+
+def test_every_source_and_review_path_fits_desk_tablet_and_phone(desk):
+    page, origin = desk
+    login(page, origin)
+    links = set()
+    for i in range(1, 41):
+        response = page.goto(origin + f"/emails/E{i:03d}/")
+        assert response.ok
+        expect(page.locator("#history .event").first).to_be_visible()
+        expect(page.locator(f"#source-E{i:03d}")).to_have_count(1)
+        for card in page.locator(".proposal").all():
+            if card.get_by_role("link", name="Edit draft").count():
+                expect(card.locator(".next-step")).to_be_visible()
+                expect(card.get_by_text("Reject proposal", exact=True)).to_be_visible()
+        links.update(page.locator("a[href*='/orders/'], a[href*='/edit/']").evaluate_all("els => els.map(a=>a.href)"))
+        page.locator("details").evaluate_all("els => els.forEach(d => d.open = true)")
+        viewport_check(page)
+    for link in sorted(links):
+        assert page.goto(link).ok
+        viewport_check(page)
+    for path in ("/", "/pricing/", "/mailbox/?state=all", "/activity/", "/controls/"):
+        assert page.goto(origin + path).ok
+        viewport_check(page)

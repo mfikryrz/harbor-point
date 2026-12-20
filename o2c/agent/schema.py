@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-PROMPT_VERSION = "intake.3"
+PROMPT_VERSION = "intake.4"
 
 Intent = Literal[
     "order",

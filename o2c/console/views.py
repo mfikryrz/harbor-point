@@ -18,9 +18,10 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from o2c.erp.models import Address, Customer, Product, SalesOrder
 from o2c.jobs.models import ControlEvent, FlowControl, Job
 from o2c.jobs.services import retry_parked, set_flow
-from o2c.workflow import services
+from o2c.workflow import services, clarifications as chat
+from .review import prefill, review_context
 from o2c.workflow.commands import source_accounts
-from o2c.workflow.models import AuditEvent, Case, Email, Notification, Proposal, ProposalLine
+from o2c.workflow.models import AuditEvent, Case, Clarification, Email, Notification, Proposal, ProposalLine
 from o2c.workflow.pricing import price_bounds, reference_price
 
 from .forms import DraftForm, DraftLines
@@ -33,6 +34,8 @@ ORDER_ACTIONS = ("create", "revise", "cancel")
 FILTERS = (
     ("", "All emails"),
     ("review", "Needs review"),
+    ("waiting", "Awaiting reply"),
+    ("answered", "Reply received"),
     ("price_review", "Price approval"),
     ("blocked", "Blocked"),
     ("released", "Released"),
@@ -107,7 +110,7 @@ def case_summary(proposals):
 def inbox(request):
     search = request.GET.get("q", "").strip()[:160]
     selected = request.GET.get("state", "")
-    emails = Email.objects.select_related("case").prefetch_related("case__proposals__customer")
+    emails = Email.objects.select_related("case").prefetch_related("case__proposals__customer", "case__proposals__questions")
     if search:
         emails = emails.filter(
             Q(email_id__icontains=search) | Q(subject__icontains=search) | Q(sender__icontains=search)
@@ -118,6 +121,9 @@ def inbox(request):
         emails = emails.filter(case__isnull=True)
     elif selected == "parked":
         emails = emails.filter(email_id__in=Job.objects.filter(kind="email", state="parked").values("source"))
+    elif selected in ("waiting", "answered"):
+        emails = emails.filter(case__proposals__questions__in=Clarification.objects.filter(
+            closed_at=None, received_at__isnull=selected == "waiting")).distinct()
     elif selected == "review":
         emails = emails.filter(case__proposals__status__in=REVIEW).distinct()
     elif selected in dict(FILTERS) and selected:
@@ -130,6 +136,8 @@ def inbox(request):
         if email.case_id:
             attach_case_titles([email.case], proposals)
         email.summary = case_summary(proposals) if email.case_id else {"state": pending_jobs.get(email.pk, "pending"), "total": 0}
+        questions = [q for p in proposals for q in p.questions.all() if not q.closed_at]
+        email.reply_state = ("Reply received" if any(q.received_at for q in questions) else "Awaiting reply") if questions else ""
         email.account_name = next((p.customer.name for p in proposals if p.customer_id), email.sender_name or email.sender)
     stats = Proposal.objects.aggregate(
         needs_review=Count("pk", filter=Q(status__in=REVIEW)),
@@ -167,7 +175,9 @@ def prepare_proposal(proposal):
     # Intake stores source evidence in the same order as proposal lines.
     evidence = proposal.evidence.get("lines") or []
     for index, line in enumerate(lines):
-        describe_line(line, evidence[index] if index < len(evidence) else {})
+        positions = proposal.evidence.get("source_positions")
+        pos = positions.get(str(line.pk)) if positions is not None else index
+        describe_line(line, evidence[pos] if pos is not None and pos < len(evidence) else {})
         price = line.requested_price if line.requested_price is not None else line.unit_price
         line.extended = line.quantity * price if line.quantity is not None and price is not None else None
         if line.extended is not None:
@@ -190,6 +200,8 @@ def prepare_proposal(proposal):
     proposal.editable = proposal.status in OPEN
     proposal.can_release = (
         proposal.editable and proposal.action in ORDER_ACTIONS and proposal.status != "price_review"
+        and (lines or proposal.action == "cancel") and proposal.customer_id and proposal.ship_to_id
+        and (proposal.action == "create" or proposal.target_order_id)
         and not proposal.reasons
         and not any(line.issues or not line.product_id or line.quantity is None for line in lines)
         and (not proposal.has_prices or proposal.price_approved_version == proposal.version)
@@ -201,10 +213,11 @@ def prepare_proposal(proposal):
 def case_context(case, *, error=""):
     proposals = [prepare_proposal(p) for p in load_proposals().filter(case=case).order_by("pk")]
     attach_case_titles([case], proposals)
-    notices = list(case.notifications.order_by("-created_at"))
+    notices = list(case.notifications.filter(question__isnull=True).order_by("-created_at"))
     shortage_ids = {notice.proposal_id for notice in notices if notice.dedupe_key.startswith("shortage:")}
     for proposal in proposals:
         proposal.allow_receipt = proposal.editable and proposal.pk in shortage_ids
+        review_context(proposal)
     events = list(case.events.order_by("-created_at", "-pk"))
     attach_interpretations(events, ((p.case_id, p.source_email_id, p.evidence) for p in proposals))
     return {
@@ -346,6 +359,10 @@ def edit(request, pk):
         "requested_price": line.requested_price,
     } for line in current]
     data = request.POST if request.method == "POST" else None
+    try:
+        preview = prefill(proposal, request.GET, initial_lines)
+    except services.LedgerError as exc:
+        return command_failure(request, proposal, exc)
     form = DraftForm(data, initial=initial, action=proposal.action)
     formset = DraftLines(data, initial=initial_lines, prefix="lines", form_kwargs={"allow_zero": proposal.action == "revise"})
     status = 200
@@ -357,18 +374,20 @@ def edit(request, pk):
             # The form corresponds to exactly one snapshot of the proposal.
             # A deliberately altered management form must not drop or swap ledger lines.
             ids = [row.cleaned_data.get("line_id") for row in formset]
-            if ids != [line.pk for line in current]:
+            if (ids[:len(current)] != [line.pk for line in current] or any(ids[len(current):])
+                    or (len(ids) > len(current) and proposal.action not in ("create", "revise"))):
                 form.add_error(None, "Order lines have changed. Reload the case before editing.")
                 status = 409
             else:
                 values = form.cleaned_data
                 changes = [{
                     "id": row.cleaned_data["line_id"],
+                    "remove": row.cleaned_data["remove"],
                     "product_id": row.cleaned_data["product"].pk if row.cleaned_data["product"] else None,
                     "quantity": row.cleaned_data["quantity"],
                     "requested_price": row.cleaned_data["requested_price"],
                     "resolve_issues": row.cleaned_data["resolve_issues"],
-                } for row in formset]
+                } for row in formset if row.cleaned_data and (row.cleaned_data["line_id"] or not row.cleaned_data["remove"])]
                 header = {
                     "customer_id": values["customer"].pk if values["customer"] else None,
                     "ship_to_id": values["ship_to"].pk if values["ship_to"] else None,
@@ -385,7 +404,9 @@ def edit(request, pk):
                     form.add_error("note", "Record what you verified before changing identity or clearing issues.")
                 else:
                     try:
-                        services.edit_draft(pk, values["version"], request.user, header=header, lines=changes, note=values["note"])
+                        services.edit_draft(pk, values["version"], request.user, header=header, lines=changes,
+                                            note=values["note"], reply_id=getattr(preview["reply"], "pk", None),
+                                            from_order=getattr(preview["prior"], "pk", ""))
                     except services.LedgerError as exc:
                         if exc.code in ("conflict", "forbidden"):
                             return command_failure(request, proposal, exc)
@@ -395,7 +416,8 @@ def edit(request, pk):
                         return redirect("console:case", pk=proposal.case_id)
     attach_case_titles([proposal.case])
     return render_page(request, "edit", {
-        "proposal": proposal, "form": form, "formset": formset, "line_rows": list(zip(current, formset.forms)),
+        "proposal": proposal, "form": form, "formset": formset, **preview,
+        "line_rows": [(current[i] if i < len(current) else None, row) for i, row in enumerate(formset)],
         "address_customers": dict(Address.objects.values_list("pk", "customer_id")),
     }, status=status)
 
@@ -433,7 +455,11 @@ def pricing(request):
 @operator_page
 def mailbox(request):
     selected = request.GET.get("state", "delivered")
-    notices = Notification.objects.select_related("case", "proposal").order_by("-created_at", "-pk")
+    notices = Notification.objects.select_related("case", "proposal", "question").order_by("-created_at", "-pk")
+    focus = request.GET.get("message", "")
+    if focus.isdecimal() and len(focus) < 18:
+        notices = notices.filter(pk=focus)
+        selected = "all"
     if selected == "outbox":
         notices = notices.exclude(status="delivered_simulated")
     elif selected != "all":
@@ -442,7 +468,7 @@ def mailbox(request):
     q = request.GET.get("q", "").strip()[:160]
     if q:
         notices = notices.filter(Q(recipient__icontains=q) | Q(subject__icontains=q) | Q(case__title__icontains=q))
-    return render_page(request, "mailbox", {"entries": page(request, notices), "selected": selected, "q": q})
+    return render_page(request, "mailbox", {"entries": page(request, notices), "selected": selected, "q": q, "focus": focus})
 
 
 @operator_page
@@ -501,3 +527,31 @@ def retry_job(request, pk):
         return render_page(request, "action_error", {"error": exc.messages[0]}, status=409)
     messages.success(request, f"Queued {job.kind} {job.source} for another attempt.")
     return redirect("console:controls")
+
+
+@operator_page
+@require_POST
+def question(request, pk, question_id=None):
+    p = get_object_or_404(Proposal, pk=pk)
+    try:
+        if question_id:
+            chat.close(pk, request.POST.get("version"), request.user, question_id, request.POST.get("note"))
+            messages.success(request, "Question closed. The draft is unchanged.")
+        else:
+            chat.ask(pk, request.POST.get("version"), request.user, request.POST.get("body"))
+            messages.success(request, "Question queued for simulated delivery. Check Mailbox for the reply form.")
+    except services.LedgerError as exc:
+        return command_failure(request, p, exc)
+    return redirect("console:case", pk=p.case_id)
+
+
+@operator_page
+@require_POST
+def simulate_reply(request, pk):
+    q = get_object_or_404(Clarification.objects.select_related("proposal"), pk=pk)
+    try:
+        chat.receive(pk, request.user, request.POST.get("body"))
+    except services.LedgerError as exc:
+        return command_failure(request, q.proposal, exc)
+    messages.success(request, "Simulated reply recorded. Check the conversation for the result.")
+    return redirect("console:case", pk=q.proposal.case_id)

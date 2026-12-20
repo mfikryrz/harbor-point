@@ -1,0 +1,39 @@
+{% load console_format %}
+{% if proposal.conversation or proposal.question_text %}
+<section class="review-block" id="conversation-{{ proposal.pk }}">
+  {% if proposal.conversation %}<h4>Customer conversation <small>Simulated email</small></h4>{% endif %}
+  {% for q in proposal.conversation %}
+    <div class="exchange">
+      <strong>To {{ q.notice.recipient }}</strong> · {{ q.notice.created_at|date:"M j, H:i T" }} · {{ q.notice.status|readable }}
+      <div class="mail-body">{{ q.notice.body }}</div>
+      {% if q.received_at %}<div class="answer"><strong>From {{ q.notice.recipient }}</strong> · {{ q.received_at|date:"M j, H:i T" }}
+        <div class="mail-body">{{ q.reply }}</div></div>{% endif %}
+      {% if q.closed_at %}<p class="meta">{{ q.outcome }}</p>
+      {% elif q.received_at %}
+        {% if q.analyzed_at %}<p><strong>Agent check</strong> · {{ q.suggestion.summary }}</p>
+        {% for row in q.suggestion.lines %}<div>{{ row.sku }} · {{ row.quantity }} selling units</div>{% endfor %}
+        {% else %}<p class="muted">Checking the reply. <a href="{% url 'console:case' proposal.case_id %}#conversation-{{ proposal.pk }}" data-refresh="{{ q.pk }}">Refresh status</a> or review manually.</p>{% endif %}
+        <a class="btn small" href="{% url 'console:edit' proposal.pk %}?reply={{ q.pk }}">Review reply and draft</a>
+      {% else %}<p><strong>Awaiting reply</strong> · <a href="{% url 'console:mailbox' %}?message={{ q.notice_id }}">Open simulated mailbox →</a></p>{% endif %}
+      {% if not q.closed_at %}<details class="prior-lines"><summary>Close question without applying changes</summary>
+        <form method="post" action="{% url 'console:close_question' proposal.pk q.pk %}" class="form-stack">{% csrf_token %}
+        <input type="hidden" name="version" value="{{ proposal.version }}">
+        <label for="close-{{ q.pk }}">Reason for closing or asking a follow-up</label><textarea id="close-{{ q.pk }}" name="note" rows="2" required maxlength="2000"></textarea>
+        <button type="submit" class="btn secondary small">Close question</button></form>
+      </details>{% endif %}
+    </div>
+  {% endfor %}
+  {% if proposal.question_text %}
+  <details class="compose"><summary>Request clarification</summary>
+    <form class="form-stack" method="post" action="{% url 'console:question' proposal.pk %}">{% csrf_token %}
+      <input type="hidden" name="version" value="{{ proposal.version }}">
+      <p><strong>To {{ proposal.source_email.sender_name }}</strong> · {{ proposal.contact }}</p>
+      <label for="ask-{{ proposal.pk }}">Question for the buyer</label>
+      <textarea rows="14" name="body" id="ask-{{ proposal.pk }}" maxlength="3000" required>{{ proposal.question_text }}</textarea>
+      <small>Simulated email only. Reply in Mailbox as the customer. Sending pauses approval and resets any special price authorization.</small>
+      <button class="btn small" type="submit">Send question</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endif %}

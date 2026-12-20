@@ -325,3 +325,31 @@ input[type=checkbox] { width: 1.05rem; height: 1.05rem; accent-color: var(--teal
   .release-lines tbody :is(td,th) { font-size: .8rem }
   .release-lines small { font-size: .68rem }
 }
+
+/* Keep the comparison, conversation and next action beside the proposal. */
+.next-step, .review-block { padding: .95rem 1.1rem; border-top: 1px solid var(--line); overflow-wrap: anywhere }
+.next-step { margin: .7rem 0 0; color: var(--deep); background: #e6f1ec; font-size: .93rem }
+.review-block h4, .review-block p { margin: 0 0 .55rem }
+.review-block .muted, .prior-lines, .exchange, .compose { font-size: .9rem }
+.review-block .table-scroll { border-radius: .35rem; border: 1px solid var(--line); margin-bottom: .6rem }
+.comparison { table-layout: fixed; width: 100%; min-width: 0 }
+.comparison th:first-child, .comparison td:first-child { width: 46% }
+.comparison td, .comparison th { padding: .5rem .68rem; font-size: .85rem; white-space: normal; text-transform: none; letter-spacing: 0 }
+.comparison small { font-size: .76rem; font-weight: normal; display: block; color: var(--muted) }
+.comparison .varies { background: #fff0d7 }
+.prior-lines { padding: .4rem 0 }
+.answer { background: #edf4f0; padding: .8rem; border-left: 3px solid var(--teal); margin-block: .7rem; overflow-wrap: anywhere }
+.exchange { padding-block: .65rem; border-top: 1px solid var(--line) }
+.exchange .mail-body, .answer .mail-body { margin: .4rem 0; white-space: pre-wrap }
+.compose summary { font-weight: 650; color: var(--teal) }
+.compose textarea { line-height: 1.45 }
+.preview-row { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: .6rem }
+.line-edit.removed { border-style: dashed; background: #f7f2ed }
+.remove-line { margin-top: .7rem }
+@media (max-width: 540px) {
+  .next-step, .review-block { padding: .8rem }
+  .comparison td, .comparison th { font-size: .8rem; padding: .42rem .24rem }
+  .comparison th:first-child, .comparison td:first-child { width: 38% }
+  .comparison small { font-size: .68rem }
+  .comparison th a { display: inline-block }
+}

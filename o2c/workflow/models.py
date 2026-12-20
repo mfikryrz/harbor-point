@@ -147,3 +147,23 @@ class VerifiedReceipt(models.Model):
         constraints = [
             models.CheckConstraint(condition=models.Q(quantity__gt=0), name="receipt_quantity_positive"),
         ]
+
+
+class Clarification(models.Model):
+    """One question and at most one simulated reply. Follow-ups get a new thread key."""
+    proposal = models.ForeignKey(Proposal, related_name="questions", on_delete=models.PROTECT)
+    version = models.PositiveIntegerField()
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT)
+    notice = models.OneToOneField(Notification, related_name="question", on_delete=models.PROTECT)
+    reply = models.TextField(blank=True)
+    received_at = models.DateTimeField(null=True)
+    analyzed_at = models.DateTimeField(null=True)
+    suggestion = models.JSONField(default=dict)
+    closed_at = models.DateTimeField(null=True)
+    outcome = models.CharField(max_length=48, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["proposal"], condition=models.Q(closed_at__isnull=True),
+                                    name="one_open_clarification_per_proposal")
+        ]

@@ -1,0 +1,4113 @@
+{
+  "type": "recorded_model_extractions",
+  "source_schema": "eval_clarify",
+  "model": "openai/gpt-oss-20b",
+  "emails": {
+    "E001": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "5dc58998e1f1005d578ddc39ca873ac7e54add95b69aebcfb8f23bbeeb8709a9",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "HPS-1408  x 4",
+                "quantity": 4.0,
+                "description": "Wooden Cutlery Kit (fork, knife, napkin)",
+                "explicit_sku": "HPS-1408",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "HPS-1402  x 6",
+                "quantity": 6.0,
+                "description": "Paper Soup Cup with Lid, 16 oz",
+                "explicit_sku": "HPS-1402",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "HPS-1502  x 2",
+                "quantity": 2.0,
+                "description": "Kraft Paper Bag, #8",
+                "explicit_sku": "HPS-1502",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi Harbor Point team,\n\nPlease send the following to Pier Street:\n\nHPS-1408  x 4\nHPS-1402  x 6\nHPS-1502  x 2\n\nThursday delivery is fine.\n\nThanks,\nMaria\nBluefin Bistro Group",
+            "customer_po": null,
+            "destination": "Bluefin Bistro - Pier Street",
+            "order_number": null,
+            "requested_date": "2026-11-03",
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1544,
+          "completion_tokens": 438,
+          "latency_ms": 1594
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "HPS-1408  x 4",
+                "candidates": [
+                  {
+                    "sku": "HPS-1408",
+                    "name": "Wooden Cutlery Kit (fork, knife, napkin)",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1402  x 6",
+                "candidates": [
+                  {
+                    "sku": "HPS-1402",
+                    "name": "Paper Soup Cup with Lid, 16 oz",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1502  x 2",
+                "candidates": [
+                  {
+                    "sku": "HPS-1502",
+                    "name": "Kraft Paper Bag, #8",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C001",
+              "name": "Bluefin Bistro Group"
+            },
+            "addresses": [
+              {
+                "id": "S001",
+                "name": "Bluefin Bistro - Pier Street",
+                "address": "14 Pier Street, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E002": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "9c45cc828c0d263816c9597657662fc1971951391f1f6de9e49ff03e12e8602d",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "3 cases of the big toilet paper rolls",
+                "quantity": 3.0,
+                "description": "big toilet paper rolls",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "2 cases of the foam soap refills",
+                "quantity": 2.0,
+                "description": "foam soap refills",
+                "explicit_sku": "HPS-1304",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "2 cases of trash bags for the kitchen (the small white ones)",
+                "quantity": 2.0,
+                "description": "trash bags small white",
+                "explicit_sku": "HPS-1203",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hello,\n\nWe need 3 cases of the big toilet paper rolls, 2 cases of the foam soap refills, and 2 cases of trash bags for the kitchen (the small white ones).\n\nThank you!\nPaul Ng\nSunrise Daycare Centers",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1505,
+          "completion_tokens": 337,
+          "latency_ms": 882
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "We need 3 cases of the big toilet paper rolls, 2 cases of the foam soap refills",
+                "candidates": [
+                  {
+                    "sku": "HPS-1304",
+                    "name": "Foam Hand Soap Refill, 1000 ml",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "2 cases of trash bags for the kitchen (the small white ones).",
+                "candidates": [
+                  {
+                    "sku": "HPS-1203",
+                    "name": "Trash Liners, 13 gal, White",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C004",
+              "name": "Sunrise Daycare Centers"
+            },
+            "addresses": [
+              {
+                "id": "S005",
+                "name": "Sunrise Daycare - Admin Office",
+                "address": "88 Maple Road, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E003": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "659566750b06be9e332ae1a960fc873a1a3305620b2070ed6872ac2eb5a75fe0",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "HPS-1301,All purpose cleaner conc,6",
+                "quantity": 6.0,
+                "description": "All purpose cleaner conc",
+                "explicit_sku": "HPS-1301",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "HPS-1303,Glass cleaner 32oz,6",
+                "quantity": 6.0,
+                "description": "Glass cleaner 32oz",
+                "explicit_sku": "HPS-1303",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "HPS-1201,33 gal liners black,30",
+                "quantity": 30.0,
+                "description": "33 gal liners black",
+                "explicit_sku": "HPS-1201",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "HPS-1103,Toilet tissue 2ply,20",
+                "quantity": 20.0,
+                "description": "Toilet tissue 2ply",
+                "explicit_sku": "HPS-1103",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "HPS-1304,Foam soap refill,4",
+                "quantity": 4.0,
+                "description": "Foam soap refill",
+                "explicit_sku": "HPS-1304",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Good morning,\n\nPlease process PO PSD-PO-88231 below. Deliver to the central warehouse.\n\nsku,description,qty\nHPS-1301,All purpose cleaner conc,6\nHPS-1303,Glass cleaner 32oz,6\nHPS-1201,33 gal liners black,30\nHPS-1103,Toilet tissue 2ply,20\nHPS-1304,Foam soap refill,4\n\nRegards,\nDana White\nSupplies Office, Pinecrest School District",
+            "customer_po": "PSD-PO-88231",
+            "destination": "Pinecrest SD - Central Warehouse",
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1715,
+          "completion_tokens": 601,
+          "latency_ms": 1864
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "HPS-1301,All purpose cleaner conc,6",
+                "candidates": [
+                  {
+                    "sku": "HPS-1301",
+                    "name": "All-Purpose Cleaner Concentrate, 1 gal",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1303,Glass cleaner 32oz,6",
+                "candidates": [
+                  {
+                    "sku": "HPS-1303",
+                    "name": "Glass Cleaner, 32 oz",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1201,33 gal liners black,30",
+                "candidates": [
+                  {
+                    "sku": "HPS-1201",
+                    "name": "Trash Liners, 33 gal, Black",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1103,Toilet tissue 2ply,20",
+                "candidates": [
+                  {
+                    "sku": "HPS-1103",
+                    "name": "Toilet Tissue, 2-ply, Standard Roll",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1304,Foam soap refill,4",
+                "candidates": [
+                  {
+                    "sku": "HPS-1304",
+                    "name": "Foam Hand Soap Refill, 1000 ml",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C007",
+              "name": "Pinecrest School District"
+            },
+            "addresses": [
+              {
+                "id": "S010",
+                "name": "Pinecrest SD - Central Warehouse",
+                "address": "500 School Lane, Pinecrest",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E004": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "c736ccb9a2f4939d114a27c596d60c033f7de793407f95097195c01323733c28",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "- toilet tissue: please make it 25 cases instead of 20",
+                "quantity": 25.0,
+                "description": "Toilet Tissue, 2-ply, Standard Roll",
+                "explicit_sku": "HPS-1103",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "add",
+                "evidence": "- add 5 cases of foam hand soap refills",
+                "quantity": 5.0,
+                "description": "Foam Hand Soap Refill, 1000 ml",
+                "explicit_sku": "HPS-1304",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "revision",
+            "evidence": "Hi,\n\nSmall change to our PO HV-3391 (your SO-24051) that hasn't shipped yet:\n- toilet tissue: please make it 25 cases instead of 20\n- add 5 cases of foam hand soap refills\n\nEverything else stays the same.\n\nBest,\nAisha Khan\nProcurement, Harborview Hotel",
+            "customer_po": "HV-3391",
+            "destination": "S003",
+            "order_number": null,
+            "requested_date": "2026-11-04",
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1704,
+          "completion_tokens": 568,
+          "latency_ms": 956
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [
+              {
+                "po": "HV-3391",
+                "so": "SO-24051",
+                "lines": [
+                  {
+                    "sku": "HPS-1103",
+                    "ordered": 20,
+                    "shipped": 0
+                  },
+                  {
+                    "sku": "HPS-1101",
+                    "ordered": 15,
+                    "shipped": 0
+                  },
+                  {
+                    "sku": "HPS-1302",
+                    "ordered": 6,
+                    "shipped": 0
+                  }
+                ],
+                "status": "OPEN",
+                "ship_to": "S003",
+                "requested_date": "2026-11-04"
+              }
+            ],
+            "matches": [
+              {
+                "query": "- toilet tissue: please make it 25 cases instead of 20",
+                "candidates": [
+                  {
+                    "sku": "HPS-1103",
+                    "name": "Toilet Tissue, 2-ply, Standard Roll",
+                    "status": "ACTIVE"
+                  },
+                  {
+                    "sku": "HPS-1104",
+                    "name": "Jumbo Toilet Tissue, 9in Roll",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "- add 5 cases of foam hand soap refills",
+                "candidates": [
+                  {
+                    "sku": "HPS-1304",
+                    "name": "Foam Hand Soap Refill, 1000 ml",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C003",
+              "name": "Harborview Hotel"
+            },
+            "addresses": [
+              {
+                "id": "S003",
+                "name": "Harborview Hotel - Main Receiving",
+                "address": "1 Harborview Drive, Port Harbor",
+                "default": true
+              },
+              {
+                "id": "S004",
+                "name": "Harborview Conference Center",
+                "address": "5 Harborview Drive, Port Harbor (dock B)",
+                "default": false
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E005": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "3dd560d00301b2cdcc9f82090b3078dff2852dc9eb24f9132e8c214eb70fccf7",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "4 cs hand sanitizer refills",
+                "quantity": 4.0,
+                "description": "hand sanitizer refills",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "6 cs 33 gal bags",
+                "quantity": 6.0,
+                "description": "33 gal bags",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Orders for this week, please deliver to each club separately:\n\nDowntown: 4 cs hand sanitizer refills, 6 cs 33 gal bags",
+            "customer_po": null,
+            "destination": "Metro Fitness - Downtown",
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          },
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "3 cs hand sanitizer refills",
+                "quantity": 3.0,
+                "description": "hand sanitizer refills",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "3 cs foam soap refills",
+                "quantity": 3.0,
+                "description": "foam soap refills",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Eastside: 3 cs hand sanitizer refills, 3 cs foam soap refills",
+            "customer_po": null,
+            "destination": "Metro Fitness - Eastside",
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          },
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "5 cs multifold towels",
+                "quantity": 5.0,
+                "description": "multifold towels",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Northgate: 5 cs multifold towels",
+            "customer_po": null,
+            "destination": "Metro Fitness - Northgate",
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1641,
+          "completion_tokens": 513,
+          "latency_ms": 59319
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Downtown: 4 cs hand sanitizer refills, 6 cs 33 gal bags",
+                "candidates": [
+                  {
+                    "sku": "HPS-1201",
+                    "name": "Trash Liners, 33 gal, Black",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "Eastside: 3 cs hand sanitizer refills, 3 cs foam soap refills",
+                "candidates": [
+                  {
+                    "sku": "HPS-1304",
+                    "name": "Foam Hand Soap Refill, 1000 ml",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "Northgate: 5 cs multifold towels",
+                "candidates": [
+                  {
+                    "sku": "HPS-1101",
+                    "name": "Multifold Paper Towels, White",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C005",
+              "name": "Metro Fitness Clubs"
+            },
+            "addresses": [
+              {
+                "id": "S006",
+                "name": "Metro Fitness - Downtown",
+                "address": "300 Main Street, Port Harbor",
+                "default": true
+              },
+              {
+                "id": "S007",
+                "name": "Metro Fitness - Eastside",
+                "address": "41 Ocean Blvd, Port Harbor",
+                "default": false
+              },
+              {
+                "id": "S008",
+                "name": "Metro Fitness - Northgate",
+                "address": "9 Northgate Plaza, Port Harbor",
+                "default": false
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 3,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E006": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "0406d761d4adcc6fbfaa66f99dc0a241e5cfc6bf1365b183cf3bf58a51f18681",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "8 cases of the 9x9 kraft clamshells",
+                "quantity": 8.0,
+                "description": "9x9 Kraft Clamshells",
+                "explicit_sku": "HPS-1401",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "2 cases of dinner napkins",
+                "quantity": 2.0,
+                "description": "Dinner Napkins",
+                "explicit_sku": "HPS-1407",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi, please send 8 cases of the 9x9 kraft clamshells and 2 cases of dinner napkins. Need them Wednesday.",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": "2026-11-02",
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1479,
+          "completion_tokens": 392,
+          "latency_ms": 655
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Hi, please send 8 cases of the 9x9 kraft clamshells",
+                "candidates": [
+                  {
+                    "sku": "HPS-1401",
+                    "name": "Kraft Clamshell Container, 9x9in",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "2 cases of dinner napkins. Need them Wednesday.",
+                "candidates": [
+                  {
+                    "sku": "HPS-1407",
+                    "name": "Dinner Napkins, 2-ply, White",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C006",
+              "name": "Oak & Ember Steakhouse"
+            },
+            "addresses": [
+              {
+                "id": "S009",
+                "name": "Oak & Ember Steakhouse",
+                "address": "72 Market Street, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E007": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "a4f2ccb977a5419d4da0750cd87bd25e634165cf96c3b94a178370c6f165fdf5",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "6 cases of the wooden cutlery kits",
+                "quantity": 6.0,
+                "description": "Wooden Cutlery Kit (fork, knife, napkin)",
+                "explicit_sku": "HPS-1408",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "3 cases of 16oz soup cups with lids",
+                "quantity": 3.0,
+                "description": "Paper Soup Cup with Lid, 16 oz",
+                "explicit_sku": "HPS-1402",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hello,\n\nFor our event this Saturday we need 6 cases of the wooden cutlery kits and 3 cases of 16oz soup cups with lids.\n\nThanks so much,\nPriya\nCoastal Catering Co",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1486,
+          "completion_tokens": 322,
+          "latency_ms": 591
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "For our event this Saturday we need 6 cases of the wooden cutlery kits",
+                "candidates": [
+                  {
+                    "sku": "HPS-1408",
+                    "name": "Wooden Cutlery Kit (fork, knife, napkin)",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "3 cases of 16oz soup cups with lids.",
+                "candidates": [
+                  {
+                    "sku": "HPS-1402",
+                    "name": "Paper Soup Cup with Lid, 16 oz",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C009",
+              "name": "Coastal Catering Co"
+            },
+            "addresses": [
+              {
+                "id": "S012",
+                "name": "Coastal Catering Co",
+                "address": "3 Dockside Way, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E008": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "3db062fb92d11cfe9b7111561178644cca8481ca257102b7e1adf2ae5e533389",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "15 cases of the 16 oz clear cold cups",
+                "quantity": 15.0,
+                "description": "Clear PET Cold Cup, 16 oz",
+                "explicit_sku": "HPS-1405",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "We have a large outdoor event on Saturday Nov 7. Please send 15 cases of the 16 oz clear cold cups. They must arrive by Friday Nov 6 at the latest.",
+            "customer_po": null,
+            "destination": "Bayfront Event Venue",
+            "order_number": null,
+            "requested_date": "2026-11-06",
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1467,
+          "completion_tokens": 168,
+          "latency_ms": 531
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "We have a large outdoor event on Saturday Nov 7. Please send 15 cases of the 16 oz clear cold cups. They must arrive by Friday Nov 6 at the latest.",
+                "candidates": [
+                  {
+                    "sku": "HPS-1405",
+                    "name": "Clear PET Cold Cup, 16 oz",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C016",
+              "name": "Bayfront Event Venue"
+            },
+            "addresses": [
+              {
+                "id": "S019",
+                "name": "Bayfront Event Venue",
+                "address": "2 Bayfront Promenade, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E009": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "dc4b04ad1afe4406ee3963388bb61a28bb38b6aaa0d50616519b895500ffc1f9",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "20 cases of 16 oz clear cups",
+                "quantity": 20.0,
+                "description": "16 oz clear cups",
+                "explicit_sku": "HPS-1405",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "10 cases of paper straws",
+                "quantity": 10.0,
+                "description": "paper straws",
+                "explicit_sku": "HPS-1406",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "quote",
+            "evidence": "Could you send me a quote for 20 cases of 16 oz clear cups and 10 cases of paper straws?",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1487,
+          "completion_tokens": 247,
+          "latency_ms": 773
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Could you send me a quote for 20 cases of 16 oz clear cups",
+                "candidates": [
+                  {
+                    "sku": "HPS-1405",
+                    "name": "Clear PET Cold Cup, 16 oz",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "10 cases of paper straws? We're comparing suppliers for next month, not ordering yet.",
+                "candidates": [
+                  {
+                    "sku": "HPS-1406",
+                    "name": "Wrapped Paper Straws",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C010",
+              "name": "Lakeside Brewery"
+            },
+            "addresses": [
+              {
+                "id": "S013",
+                "name": "Lakeside Brewery",
+                "address": "77 Lakeshore Drive, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E010": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "6cc93349739a2bc38743b551009f051660a08f706c564bdf5f6e7ad9bf24d3e3",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "box",
+                "change": "set",
+                "evidence": "same as last time plus a box of foil pls",
+                "quantity": 1.0,
+                "description": "Aluminum Foil Roll, 18in x 500 ft",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "hey its frank from union st deli. same as last time plus a box of foil pls",
+            "customer_po": null,
+            "destination": "S014",
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "usual",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1525,
+          "completion_tokens": 292,
+          "latency_ms": 560
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [
+              {
+                "po": "",
+                "so": "SO-24040",
+                "lines": [
+                  {
+                    "sku": "HPS-1502",
+                    "ordered": 4,
+                    "shipped": 4
+                  },
+                  {
+                    "sku": "HPS-1408",
+                    "ordered": 2,
+                    "shipped": 2
+                  },
+                  {
+                    "sku": "HPS-1407",
+                    "ordered": 1,
+                    "shipped": 1
+                  }
+                ],
+                "status": "SHIPPED",
+                "ship_to": "S014",
+                "requested_date": "2026-10-14"
+              }
+            ],
+            "matches": [
+              {
+                "query": "hey its frank from union st deli. same as last time plus a box of foil pls",
+                "candidates": [
+                  {
+                    "sku": "HPS-1409",
+                    "name": "Aluminum Foil Roll, 18in x 500 ft",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C011",
+              "name": "Union Street Deli"
+            },
+            "addresses": [
+              {
+                "id": "S014",
+                "name": "Union Street Deli",
+                "address": "210 Union Street, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E011": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "0312b77f0aee4bedd5ec56a90e4f2ddf684d8423aa498ab24a5d51817994e76a",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "caja",
+                "change": "set",
+                "evidence": "- 10 cajas de bolsas de basura negras de 55 galones",
+                "quantity": 10.0,
+                "description": "10 boxes of black 55 gallon trash bags",
+                "explicit_sku": "HPS-1202",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "caja",
+                "change": "set",
+                "evidence": "- 4 cajas de guantes de nitrilo talla L",
+                "quantity": 4.0,
+                "description": "4 boxes of nitrile gloves, Large",
+                "explicit_sku": "HPS-1002",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "roll",
+                "change": "set",
+                "evidence": "- 2 rollos de film transparente",
+                "quantity": 2.0,
+                "description": "2 rolls of clear film",
+                "explicit_sku": "HPS-1410",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Buenos dias,\n\nPor favor envien:\n- 10 cajas de bolsas de basura negras de 55 galones\n- 4 cajas de guantes de nitrilo talla L\n- 2 rollos de film transparente\n\nGracias,\nCarlos Mendez\nTidewater Seafood Market",
+            "customer_po": null,
+            "destination": "4 Wharf Street, Port Harbor",
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1545,
+          "completion_tokens": 409,
+          "latency_ms": 660
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "- 10 cajas de bolsas de basura negras de 55 galones",
+                "candidates": [
+                  {
+                    "sku": "HPS-1202",
+                    "name": "Trash Liners, 55 gal, Black",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "- 4 cajas de guantes de nitrilo talla L",
+                "candidates": [
+                  {
+                    "sku": "HPS-1002",
+                    "name": "Nitrile Gloves, Blue, Large",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "- 2 rollos de film transparente",
+                "candidates": [
+                  {
+                    "sku": "HPS-1410",
+                    "name": "Cling Film Roll, 18in x 2000 ft",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C013",
+              "name": "Tidewater Seafood Market"
+            },
+            "addresses": [
+              {
+                "id": "S016",
+                "name": "Tidewater Seafood Market",
+                "address": "4 Wharf Street, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E012": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "9b655abe35f06b7117df6bb69a490cfe535d418e46297b053556f7b1f1629928",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "Please send 3 cases of #8 kraft bags",
+                "quantity": 3.0,
+                "description": "Kraft Paper Bag, #8",
+                "explicit_sku": "HPS-1502",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "2 cases of coffee filters.",
+                "quantity": 2.0,
+                "description": "Coffee Filters, 12-cup",
+                "explicit_sku": "HPS-1501",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi,\n\nPlease send 3 cases of #8 kraft bags and 2 cases of coffee filters.\n\n\n\nThanks,\nHannah",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1453,
+          "completion_tokens": 356,
+          "latency_ms": 872
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Please send 3 cases of #8 kraft bags",
+                "candidates": [
+                  {
+                    "sku": "HPS-1502",
+                    "name": "Kraft Paper Bag, #8",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "2 cases of coffee filters.",
+                "candidates": [
+                  {
+                    "sku": "HPS-1501",
+                    "name": "Coffee Filters, 12-cup",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C017",
+              "name": "Maple Leaf Bakery"
+            },
+            "addresses": [
+              {
+                "id": "S020",
+                "name": "Maple Leaf Bakery",
+                "address": "33 Maple Road, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E013": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "7397909ae32693dc0362fe318976f56ef9170110f1a70cb9c6e89686dea44877",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "- 4 cases hand sanitizer gel refills",
+                "quantity": 4.0,
+                "description": "hand sanitizer gel refills",
+                "explicit_sku": "HPS-1305",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "- 6 cases nitrile gloves medium",
+                "quantity": 6.0,
+                "description": "nitrile gloves medium",
+                "explicit_sku": "HPS-1001",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "- 6 cases nitrile gloves large",
+                "quantity": 6.0,
+                "description": "nitrile gloves large",
+                "explicit_sku": "HPS-1002",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hello,\n\nI'm Kevin, covering for Nora while she's on leave. Could you please send:\n\n- 4 cases hand sanitizer gel refills\n- 6 cases nitrile gloves medium\n- 6 cases nitrile gloves large\n\nThank you,\nKevin Osei\nRiverside Medical Clinic",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1492,
+          "completion_tokens": 411,
+          "latency_ms": 59977
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "- 4 cases hand sanitizer gel refills",
+                "candidates": [
+                  {
+                    "sku": "HPS-1305",
+                    "name": "Hand Sanitizer Gel Refill, 1000 ml",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "- 6 cases nitrile gloves medium",
+                "candidates": [
+                  {
+                    "sku": "HPS-1001",
+                    "name": "Nitrile Gloves, Blue, Medium",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "- 6 cases nitrile gloves large",
+                "candidates": [
+                  {
+                    "sku": "HPS-1002",
+                    "name": "Nitrile Gloves, Blue, Large",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": null,
+            "addresses": [],
+            "registered_contact": false
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E014": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "0fedc633e940338df03bc836d1ad55b2ae0549e8c98130ddf846bf1897eda7c2",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "5 cases of 16oz clear cups",
+                "quantity": 5.0,
+                "description": "16oz clear cups",
+                "explicit_sku": "HPS-1405",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "3 cases of paper straws",
+                "quantity": 3.0,
+                "description": "paper straws",
+                "explicit_sku": "HPS-1406",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi,\n\nWe're opening a juice bar next month and would like to order 5 cases of 16oz clear cups and 3 cases of paper straws. How do we pay?\n\nSofia\nFresh Start Juice Bar",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1439,
+          "completion_tokens": 337,
+          "latency_ms": 934
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "We're opening a juice bar next month and would like to order 5 cases of 16oz clear cups",
+                "candidates": [
+                  {
+                    "sku": "HPS-1405",
+                    "name": "Clear PET Cold Cup, 16 oz",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "3 cases of paper straws. How do we pay?",
+                "candidates": [
+                  {
+                    "sku": "HPS-1406",
+                    "name": "Wrapped Paper Straws",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": null,
+            "addresses": [],
+            "registered_contact": false
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E015": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "02ee0da315018ab7a4f25e444a985a319374e55bdf6d3858a27ce2dc72061181",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "HPS-1103 - 15 cases",
+                "quantity": 15.0,
+                "description": "Toilet Tissue, 2-ply, Standard Roll",
+                "explicit_sku": "HPS-1103",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "HPS-1104 - 6 cases",
+                "quantity": 6.0,
+                "description": "Jumbo Toilet Tissue, 9in Roll",
+                "explicit_sku": "HPS-1104",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "HPS-1305 - 6 cases",
+                "quantity": 6.0,
+                "description": "Hand Sanitizer Gel Refill, 1000 ml",
+                "explicit_sku": "HPS-1305",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Please supply against PO SSL-7781:\n\nHPS-1103 - 15 cases\nHPS-1104 - 6 cases\nHPS-1305 - 6 cases",
+            "customer_po": "SSL-7781",
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1543,
+          "completion_tokens": 355,
+          "latency_ms": 589
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "HPS-1103 - 15 cases",
+                "candidates": [
+                  {
+                    "sku": "HPS-1103",
+                    "name": "Toilet Tissue, 2-ply, Standard Roll",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1104 - 6 cases",
+                "candidates": [
+                  {
+                    "sku": "HPS-1104",
+                    "name": "Jumbo Toilet Tissue, 9in Roll",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1305 - 6 cases",
+                "candidates": [
+                  {
+                    "sku": "HPS-1305",
+                    "name": "Hand Sanitizer Gel Refill, 1000 ml",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C020",
+              "name": "Seaside Senior Living"
+            },
+            "addresses": [
+              {
+                "id": "S023",
+                "name": "Seaside Senior Living",
+                "address": "400 Seaside Road, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E016": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "8f240214ffee383798e17f3c6c4007ae40a513e1ecf36440fba233ac1c72c676",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "HPS-1103 - 15 cases",
+                "quantity": 15.0,
+                "description": "Toilet Tissue, 2-ply, Standard Roll",
+                "explicit_sku": "HPS-1103",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "HPS-1104 - 6 cases",
+                "quantity": 6.0,
+                "description": "Jumbo Toilet Tissue, 9in Roll",
+                "explicit_sku": "HPS-1104",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "HPS-1305 - 6 cases",
+                "quantity": 6.0,
+                "description": "Hand Sanitizer Gel Refill, 1000 ml",
+                "explicit_sku": "HPS-1305",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "resend",
+            "evidence": "Resending in case the first one didn’t come through.\n\n---------- Forwarded message ----------\nPlease supply against PO SSL-7781:\n\nHPS-1103 - 15 cases\nHPS-1104 - 6 cases\nHPS-1305 - 6 cases\n\nKind regards,\nGrace Kim",
+            "customer_po": "SSL-7781",
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1553,
+          "completion_tokens": 371,
+          "latency_ms": 652
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "HPS-1103 - 15 cases",
+                "candidates": [
+                  {
+                    "sku": "HPS-1103",
+                    "name": "Toilet Tissue, 2-ply, Standard Roll",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1104 - 6 cases",
+                "candidates": [
+                  {
+                    "sku": "HPS-1104",
+                    "name": "Jumbo Toilet Tissue, 9in Roll",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1305 - 6 cases",
+                "candidates": [
+                  {
+                    "sku": "HPS-1305",
+                    "name": "Hand Sanitizer Gel Refill, 1000 ml",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C020",
+              "name": "Seaside Senior Living"
+            },
+            "addresses": [
+              {
+                "id": "S023",
+                "name": "Seaside Senior Living",
+                "address": "400 Seaside Road, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E017": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "71ea58ac98de804e33ce1d368ba7616d9b2b9ce90a589c734e96bfc352168ba5",
+      "data": {
+        "requests": [
+          {
+            "items": [],
+            "intent": "cancellation",
+            "evidence": "Hi,\n\nPlease cancel our PO SOP-1182 from last week. Budget was frozen.\n\nThanks,\nKaren Liu\nFacilities, Summit Office Park",
+            "customer_po": "SOP-1182",
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1461,
+          "completion_tokens": 225,
+          "latency_ms": 487
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [
+              {
+                "po": "SOP-1182",
+                "so": "SO-24055",
+                "lines": [
+                  {
+                    "sku": "HPS-1201",
+                    "ordered": 20,
+                    "shipped": 0
+                  },
+                  {
+                    "sku": "HPS-1103",
+                    "ordered": 10,
+                    "shipped": 0
+                  }
+                ],
+                "status": "OPEN",
+                "ship_to": "S015",
+                "requested_date": "2026-11-05"
+              }
+            ],
+            "matches": [],
+            "customer": {
+              "id": "C012",
+              "name": "Summit Office Park Management"
+            },
+            "addresses": [
+              {
+                "id": "S015",
+                "name": "Summit Office Park",
+                "address": "1000 Summit Parkway, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E018": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "180f2377752e4f82776e97cde5adf375a490f92f419f3cc28a8cd708fe215f50",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "subtract",
+                "evidence": "On our last order (BV-0412) we only used 3 of the 5 cases of straws. Can you take the other 2 back and reduce the invoice?",
+                "quantity": 2.0,
+                "description": "Wrapped Paper Straws",
+                "explicit_sku": "HPS-1406",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "revision",
+            "evidence": "On our last order (BV-0412) we only used 3 of the 5 cases of straws. Can you take the other 2 back and reduce the invoice?",
+            "customer_po": "BV-0412",
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "last",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1544,
+          "completion_tokens": 245,
+          "latency_ms": 488
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [
+              {
+                "po": "BV-0412",
+                "so": "SO-24056",
+                "lines": [
+                  {
+                    "sku": "HPS-1405",
+                    "ordered": 10,
+                    "shipped": 10
+                  },
+                  {
+                    "sku": "HPS-1406",
+                    "ordered": 5,
+                    "shipped": 5
+                  }
+                ],
+                "status": "SHIPPED",
+                "ship_to": "S019",
+                "requested_date": "2026-10-28"
+              }
+            ],
+            "matches": [
+              {
+                "query": "On our last order (BV-0412) we only used 3 of the 5 cases of straws. Can you take the other 2 back and reduce the invoice?",
+                "candidates": [
+                  {
+                    "sku": "HPS-1406",
+                    "name": "Wrapped Paper Straws",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C016",
+              "name": "Bayfront Event Venue"
+            },
+            "addresses": [
+              {
+                "id": "S019",
+                "name": "Bayfront Event Venue",
+                "address": "2 Bayfront Promenade, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E019": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "b826e598abca44d2c02a27b1d9342678d8c389d4b442fa27707eca9a02519fee",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "Please send 4 cases of vinyl gloves, medium (HPS-1004).",
+                "quantity": 4.0,
+                "description": "Vinyl Gloves, Clear, Medium",
+                "explicit_sku": "HPS-1004",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hello,\n\nPlease send 4 cases of vinyl gloves, medium (HPS-1004).\n\nJames Ford\nNorthside Community Center",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1416,
+          "completion_tokens": 259,
+          "latency_ms": 526
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Please send 4 cases of vinyl gloves, medium (HPS-1004).",
+                "candidates": [
+                  {
+                    "sku": "HPS-1004",
+                    "name": "Vinyl Gloves, Clear, Medium",
+                    "status": "DISCONTINUED"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C015",
+              "name": "Northside Community Center"
+            },
+            "addresses": [
+              {
+                "id": "S018",
+                "name": "Northside Community Center",
+                "address": "150 North Ave, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E020": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "12d6d1adbe160adfcaf9fcb49b2033a0abf01a74f376fa2c4a56f53ca7ae2867",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "2 cases neutral floor cleaner 1 gallon (HPS-1306)",
+                "quantity": 2.0,
+                "description": "neutral floor cleaner 1 gallon",
+                "explicit_sku": "HPS-1306",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "10 cases 33 gal black liners",
+                "quantity": 10.0,
+                "description": "33 gal black liners",
+                "explicit_sku": "HPS-1201",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi,\n\nFor the custodial team please send:\n2 cases neutral floor cleaner 1 gallon (HPS-1306)\n10 cases 33 gal black liners\n\nMinh Hoang\nCustodial Lead",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": "2026-11-02",
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1483,
+          "completion_tokens": 384,
+          "latency_ms": 979
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "2 cases neutral floor cleaner 1 gallon (HPS-1306)",
+                "candidates": [
+                  {
+                    "sku": "HPS-1306",
+                    "name": "Neutral Floor Cleaner, 1 gal",
+                    "status": "DISCONTINUED"
+                  }
+                ]
+              },
+              {
+                "query": "10 cases 33 gal black liners",
+                "candidates": [
+                  {
+                    "sku": "HPS-1201",
+                    "name": "Trash Liners, 33 gal, Black",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C007",
+              "name": "Pinecrest School District"
+            },
+            "addresses": [
+              {
+                "id": "S010",
+                "name": "Pinecrest SD - Central Warehouse",
+                "address": "500 School Lane, Pinecrest",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E021": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "a76f0476737f44391895cf258b999a89b414368537ccf602cd8f3584ef8591f8",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "HPS-1035 Hand Sanitizer Gel 1000ml x 4",
+                "quantity": 4.0,
+                "description": "Hand Sanitizer Gel 1000ml",
+                "explicit_sku": "HPS-1035",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "HPS-1001 x 4",
+                "quantity": 4.0,
+                "description": "Nitrile Gloves, Blue, Medium",
+                "explicit_sku": "HPS-1001",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi,\n\nPlease send:\nHPS-1035 Hand Sanitizer Gel 1000ml x 4\nHPS-1001 x 4\n\nThanks,\nLily",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1478,
+          "completion_tokens": 326,
+          "latency_ms": 57163
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "HPS-1035 Hand Sanitizer Gel 1000ml x 4",
+                "candidates": [
+                  {
+                    "sku": "HPS-1305",
+                    "name": "Hand Sanitizer Gel Refill, 1000 ml",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1001 x 4",
+                "candidates": [
+                  {
+                    "sku": "HPS-1001",
+                    "name": "Nitrile Gloves, Blue, Medium",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C018",
+              "name": "Crescent Dental Group"
+            },
+            "addresses": [
+              {
+                "id": "S021",
+                "name": "Crescent Dental Group",
+                "address": "500 Crescent Ave, Suite 2, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E022": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "84a6c976fc8fa335a659c7a426940e8456af69fc29e8f099671566d68068f51e",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "33 gal trash bags",
+                "quantity": null,
+                "description": "Trash Liners, 33 gal, Black",
+                "explicit_sku": "HPS-1201",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "disinfectant spray",
+                "quantity": null,
+                "description": "disinfectant spray",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hey, can you send some more of the 33 gal trash bags and the disinfectant spray? Thanks",
+            "customer_po": null,
+            "destination": "18 Foundry Lane, Port Harbor",
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1413,
+          "completion_tokens": 351,
+          "latency_ms": 664
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Hey, can you send some more of the 33 gal trash bags and the disinfectant spray? Thanks",
+                "candidates": [
+                  {
+                    "sku": "HPS-1201",
+                    "name": "Trash Liners, 33 gal, Black",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C019",
+              "name": "Ironworks Gym"
+            },
+            "addresses": [
+              {
+                "id": "S022",
+                "name": "Ironworks Gym",
+                "address": "18 Foundry Lane, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E023": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "78d3f25e593055eb7a47075c9818ceee1dddbb887c0e09af6201dab540d298b6",
+      "data": {
+        "requests": [
+          {
+            "items": [],
+            "intent": "order",
+            "evidence": "Hi,\n\nPlease see the attached PO HV-3405 for the conference center. Delivery to dock B please.\n\nBest,\nAisha",
+            "customer_po": "HV-3405",
+            "destination": "dock B",
+            "order_number": null,
+            "requested_date": "2026-11-02",
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1402,
+          "completion_tokens": 202,
+          "latency_ms": 630
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [],
+            "customer": {
+              "id": "C003",
+              "name": "Harborview Hotel"
+            },
+            "addresses": [
+              {
+                "id": "S003",
+                "name": "Harborview Hotel - Main Receiving",
+                "address": "1 Harborview Drive, Port Harbor",
+                "default": true
+              },
+              {
+                "id": "S004",
+                "name": "Harborview Conference Center",
+                "address": "5 Harborview Drive, Port Harbor (dock B)",
+                "default": false
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E024": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "c34e52c0bd3a7e5bf01ebe6e566207ba0694335314ac3188004bb4599e452f51",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "4 cases of 12 oz hot cups at our contract price of $70/case",
+                "quantity": 4.0,
+                "description": "12 oz hot cups",
+                "explicit_sku": null,
+                "requested_unit_price": 70.0
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "4 cases of the matching lids",
+                "quantity": 4.0,
+                "description": "matching lids",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "2 cases of dinner napkins",
+                "quantity": 2.0,
+                "description": "dinner napkins",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi team,\n\nPlease send 4 cases of 12 oz hot cups at our contract price of $70/case, plus 4 cases of the matching lids and 2 cases of dinner napkins. Delivery next Tuesday please.\n\nTom",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": "2026-11-07",
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1506,
+          "completion_tokens": 434,
+          "latency_ms": 743
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Please send 4 cases of 12 oz hot cups at our contract price of $70/case, plus 4 cases of the matching lids",
+                "candidates": [
+                  {
+                    "sku": "HPS-1404",
+                    "name": "Hot Cup Lid, fits 12-16 oz",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "2 cases of dinner napkins. Delivery next Tuesday please.",
+                "candidates": [
+                  {
+                    "sku": "HPS-1407",
+                    "name": "Dinner Napkins, 2-ply, White",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C002",
+              "name": "Greenleaf Cafes"
+            },
+            "addresses": [
+              {
+                "id": "S002",
+                "name": "Greenleaf Cafes - Central Kitchen",
+                "address": "220 Elm Avenue, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E025": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "ae0e7860b48de33001cff92f7e207d07d00d1e236da52999fba1a253b8063184",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "6 cases of paper straws at $30 a case",
+                "quantity": 6.0,
+                "description": "paper straws",
+                "explicit_sku": "HPS-1406",
+                "requested_unit_price": 30.0
+              }
+            ],
+            "intent": "order",
+            "evidence": "Following up on my call with Mike - please book 6 cases of paper straws at $30 a case like he offered.",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1419,
+          "completion_tokens": 213,
+          "latency_ms": 427
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Following up on my call with Mike - please book 6 cases of paper straws at $30 a case like he offered.",
+                "candidates": [
+                  {
+                    "sku": "HPS-1406",
+                    "name": "Wrapped Paper Straws",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C010",
+              "name": "Lakeside Brewery"
+            },
+            "addresses": [
+              {
+                "id": "S013",
+                "name": "Lakeside Brewery",
+                "address": "77 Lakeshore Drive, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E026": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "1986180bd877454f1dbcda8ca8ad86e455325f6175ca32a269a1a8c45eb16794",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "box",
+                "change": "set",
+                "evidence": "Could you also add 6 boxes of medium nitrile gloves",
+                "quantity": 6.0,
+                "description": "medium nitrile gloves",
+                "explicit_sku": "HPS-1001",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "box",
+                "change": "set",
+                "evidence": "5 boxes of small",
+                "quantity": 5.0,
+                "description": "small nitrile gloves",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi again,\n\nCould you also add 6 boxes of medium nitrile gloves and 5 boxes of small? Sorry I forgot this morning.\n\nPaul",
+            "customer_po": null,
+            "destination": "88 Maple Road, Port Harbor",
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1416,
+          "completion_tokens": 359,
+          "latency_ms": 659
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Could you also add 6 boxes of medium nitrile gloves",
+                "candidates": [
+                  {
+                    "sku": "HPS-1001",
+                    "name": "Nitrile Gloves, Blue, Medium",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C004",
+              "name": "Sunrise Daycare Centers"
+            },
+            "addresses": [
+              {
+                "id": "S005",
+                "name": "Sunrise Daycare - Admin Office",
+                "address": "88 Maple Road, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E027": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "b7ba635864ff62f32657b08dcc55dc948ca06f7f654fb7803ce8947555eccf40",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "3 cases of the takeout clamshells",
+                "quantity": 3.0,
+                "description": "takeout clamshells",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "1 case of napkins",
+                "quantity": 1.0,
+                "description": "napkins",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "My last order never came and nobody called me. I need 3 cases of the takeout clamshells and 1 case of napkins TODAY.",
+            "customer_po": null,
+            "destination": "61 Route 9, Port Harbor",
+            "order_number": null,
+            "requested_date": "2026-11-02",
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1521,
+          "completion_tokens": 337,
+          "latency_ms": 802
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "My last order never came and nobody called me. I need 3 cases of the takeout clamshells",
+                "candidates": [
+                  {
+                    "sku": "HPS-1401",
+                    "name": "Kraft Clamshell Container, 9x9in",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "1 case of napkins TODAY.",
+                "candidates": [
+                  {
+                    "sku": "HPS-1407",
+                    "name": "Dinner Napkins, 2-ply, White",
+                    "status": "ACTIVE"
+                  },
+                  {
+                    "sku": "HPS-1408",
+                    "name": "Wooden Cutlery Kit (fork, knife, napkin)",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C014",
+              "name": "Golden Spoon Diner"
+            },
+            "addresses": [
+              {
+                "id": "S017",
+                "name": "Golden Spoon Diner",
+                "address": "61 Route 9, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E028": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "d0ac1a9b99f3faa874a5cd3fed9158a4ed029c7b55474bb1fa32dead7f0f7d7e",
+      "data": {
+        "requests": [
+          {
+            "items": [],
+            "intent": "automatic_reply",
+            "evidence": "I am out of the office until November 9 with limited access to email. For urgent facilities matters please call the front desk.",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1358,
+          "completion_tokens": 105,
+          "latency_ms": 616
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [],
+            "customer": {
+              "id": "C012",
+              "name": "Summit Office Park Management"
+            },
+            "addresses": [
+              {
+                "id": "S015",
+                "name": "Summit Office Park",
+                "address": "1000 Summit Parkway, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E029": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "18cef61bf456b3cfb7565c7899dfc50ae39aa434f1f246e59c39f14a1d232da7",
+      "data": {
+        "requests": [
+          {
+            "items": [],
+            "intent": "spam",
+            "evidence": "Hi Business Owner,\n\nOur proven SEO packages will get you to page 1 in 30 days. Reply YES for a free audit.\n\nRankBoost",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1324,
+          "completion_tokens": 97,
+          "latency_ms": 51964
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [],
+            "customer": null,
+            "addresses": [],
+            "registered_contact": false
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E030": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "2c63295a1184fafe9ec0e1af4e9c7d3e62b1e84cb7608c086c5d08c2e3c9755a",
+      "data": {
+        "requests": [
+          {
+            "items": [],
+            "intent": "complaint",
+            "evidence": "Invoice INV-55120 for our order SO-24053 charges us for 6 cases of hot cups but we only ordered and received 5. Can you check?",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1808,
+          "completion_tokens": 135,
+          "latency_ms": 1174
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [
+              {
+                "po": "",
+                "so": "SO-HP-00000001",
+                "lines": [
+                  {
+                    "sku": "HPS-1408",
+                    "ordered": 4,
+                    "shipped": 0
+                  },
+                  {
+                    "sku": "HPS-1402",
+                    "ordered": 6,
+                    "shipped": 0
+                  },
+                  {
+                    "sku": "HPS-1502",
+                    "ordered": 2,
+                    "shipped": 0
+                  }
+                ],
+                "status": "OPEN",
+                "ship_to": "S001",
+                "requested_date": "2026-11-05"
+              },
+              {
+                "po": "",
+                "so": "SO-24053",
+                "lines": [
+                  {
+                    "sku": "HPS-1401",
+                    "ordered": 10,
+                    "shipped": 10
+                  },
+                  {
+                    "sku": "HPS-1403",
+                    "ordered": 5,
+                    "shipped": 5
+                  },
+                  {
+                    "sku": "HPS-1404",
+                    "ordered": 5,
+                    "shipped": 5
+                  }
+                ],
+                "status": "SHIPPED",
+                "ship_to": "S001",
+                "requested_date": "2026-10-22"
+              },
+              {
+                "po": "",
+                "so": "SO-24054",
+                "lines": [
+                  {
+                    "sku": "HPS-1401",
+                    "ordered": 10,
+                    "shipped": 10
+                  },
+                  {
+                    "sku": "HPS-1403",
+                    "ordered": 5,
+                    "shipped": 5
+                  },
+                  {
+                    "sku": "HPS-1404",
+                    "ordered": 5,
+                    "shipped": 5
+                  },
+                  {
+                    "sku": "HPS-1407",
+                    "ordered": 4,
+                    "shipped": 4
+                  }
+                ],
+                "status": "SHIPPED",
+                "ship_to": "S001",
+                "requested_date": "2026-10-08"
+              }
+            ],
+            "matches": [
+              {
+                "query": "Invoice INV-55120 for our order SO-24053 charges us for 6 cases of hot cups but we only ordered and received 5. Can you check?",
+                "candidates": [
+                  {
+                    "sku": "HPS-1403",
+                    "name": "Paper Hot Cup, 12 oz",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C001",
+              "name": "Bluefin Bistro Group"
+            },
+            "addresses": [
+              {
+                "id": "S001",
+                "name": "Bluefin Bistro - Pier Street",
+                "address": "14 Pier Street, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E031": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "cae66469aed4b1875a5e0cc118a371395cd350f95cd36956550632df9ac4ce61",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "10 cases dinner napkins",
+                "quantity": 10.0,
+                "description": "Dinner Napkins",
+                "explicit_sku": "HPS-1407",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "8 cases wooden cutlery kits",
+                "quantity": 8.0,
+                "description": "Wooden Cutlery Kit",
+                "explicit_sku": "HPS-1408",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "4 cases paper straws",
+                "quantity": 4.0,
+                "description": "Paper Straws",
+                "explicit_sku": "HPS-1406",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi,\n\nFor the conference center (dock B), please send:\n10 cases dinner napkins\n8 cases wooden cutlery kits\n4 cases paper straws\n\nThanks,\nAisha",
+            "customer_po": null,
+            "destination": "Harborview Conference Center",
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1547,
+          "completion_tokens": 363,
+          "latency_ms": 602
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "10 cases dinner napkins",
+                "candidates": [
+                  {
+                    "sku": "HPS-1407",
+                    "name": "Dinner Napkins, 2-ply, White",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "8 cases wooden cutlery kits",
+                "candidates": [
+                  {
+                    "sku": "HPS-1408",
+                    "name": "Wooden Cutlery Kit (fork, knife, napkin)",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "4 cases paper straws",
+                "candidates": [
+                  {
+                    "sku": "HPS-1406",
+                    "name": "Wrapped Paper Straws",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C003",
+              "name": "Harborview Hotel"
+            },
+            "addresses": [
+              {
+                "id": "S003",
+                "name": "Harborview Hotel - Main Receiving",
+                "address": "1 Harborview Drive, Port Harbor",
+                "default": true
+              },
+              {
+                "id": "S004",
+                "name": "Harborview Conference Center",
+                "address": "5 Harborview Drive, Port Harbor (dock B)",
+                "default": false
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E032": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "8014327654bafb2300b9c5f993e65f2576798546f71dd291b8cd3e7b2ff239aa",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "Please send 4 cases of toilet tissue (regular rolls)",
+                "quantity": 4.0,
+                "description": "toilet tissue (regular rolls)",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "5 cases of 33 gallon black bags",
+                "quantity": 5.0,
+                "description": "33 gallon black bags",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi,\n\nPlease send 4 cases of toilet tissue (regular rolls) and 5 cases of 33 gallon black bags. We need them by Friday October 30.\n\nThanks,\nJames",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": "2026-10-30",
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1479,
+          "completion_tokens": 355,
+          "latency_ms": 886
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Please send 4 cases of toilet tissue (regular rolls)",
+                "candidates": [
+                  {
+                    "sku": "HPS-1103",
+                    "name": "Toilet Tissue, 2-ply, Standard Roll",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "5 cases of 33 gallon black bags. We need them by Friday October 30.",
+                "candidates": [
+                  {
+                    "sku": "HPS-1201",
+                    "name": "Trash Liners, 33 gal, Black",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C015",
+              "name": "Northside Community Center"
+            },
+            "addresses": [
+              {
+                "id": "S018",
+                "name": "Northside Community Center",
+                "address": "150 North Ave, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E033": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "3698c3e374a159c8c5e29b3220df3b29b50c9323f7cff2fe386adc64b2f61a5d",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "12 cases of the quat disinfectant spray",
+                "quantity": 12.0,
+                "description": "quat disinfectant spray",
+                "explicit_sku": "HPS-1302",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "4 cases of glass cleaner",
+                "quantity": 4.0,
+                "description": "glass cleaner",
+                "explicit_sku": "HPS-1303",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Separate from the PO I'm cancelling: we urgently need 12 cases of the quat disinfectant spray and 4 cases of glass cleaner.",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1468,
+          "completion_tokens": 316,
+          "latency_ms": 531
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Separate from the PO I'm cancelling: we urgently need 12 cases of the quat disinfectant spray",
+                "candidates": [
+                  {
+                    "sku": "HPS-1302",
+                    "name": "Disinfectant Spray, Quat, 32 oz",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "4 cases of glass cleaner.",
+                "candidates": [
+                  {
+                    "sku": "HPS-1303",
+                    "name": "Glass Cleaner, 32 oz",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C012",
+              "name": "Summit Office Park Management"
+            },
+            "addresses": [
+              {
+                "id": "S015",
+                "name": "Summit Office Park",
+                "address": "1000 Summit Parkway, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E034": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "9c729c5f7afb45c3c44e845d61de7c1383abd35c9a75d56b11e2e9b008415441",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "- 4 cs hand sanitizer refills",
+                "quantity": 4.0,
+                "description": "Hand Sanitizer Gel Refill, 1000 ml",
+                "explicit_sku": "HPS-1305",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "- 8 cs 55 gal black bags",
+                "quantity": 8.0,
+                "description": "Trash Liners, 55 gal, Black",
+                "explicit_sku": "HPS-1202",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Go ahead with Matt's list below except skip the towels, we still have plenty.",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          },
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "- 6 cs multifold towels",
+                "quantity": 6.0,
+                "description": "Multifold Paper Towels, White",
+                "explicit_sku": "HPS-1101",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "cancellation",
+            "evidence": "Go ahead with Matt's list below except skip the towels, we still have plenty.",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1721,
+          "completion_tokens": 401,
+          "latency_ms": 653
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Go ahead with Matt's list below except skip the towels, we still have plenty.",
+                "candidates": [
+                  {
+                    "sku": "HPS-1101",
+                    "name": "Multifold Paper Towels, White",
+                    "status": "ACTIVE"
+                  },
+                  {
+                    "sku": "HPS-1102",
+                    "name": "Hardwound Roll Towels, 8in",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "- 6 cs multifold towels",
+                "candidates": [
+                  {
+                    "sku": "HPS-1101",
+                    "name": "Multifold Paper Towels, White",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "- 4 cs hand sanitizer refills",
+                "candidates": [
+                  {
+                    "sku": "HPS-1305",
+                    "name": "Hand Sanitizer Gel Refill, 1000 ml",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "- 8 cs 55 gal black bags",
+                "candidates": [
+                  {
+                    "sku": "HPS-1202",
+                    "name": "Trash Liners, 55 gal, Black",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C005",
+              "name": "Metro Fitness Clubs"
+            },
+            "addresses": [
+              {
+                "id": "S006",
+                "name": "Metro Fitness - Downtown",
+                "address": "300 Main Street, Port Harbor",
+                "default": true
+              },
+              {
+                "id": "S007",
+                "name": "Metro Fitness - Eastside",
+                "address": "41 Ocean Blvd, Port Harbor",
+                "default": false
+              },
+              {
+                "id": "S008",
+                "name": "Metro Fitness - Northgate",
+                "address": "9 Northgate Plaza, Port Harbor",
+                "default": false
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 2,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E035": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "cfd3dbe335384160571bdc2e6cd330a742de7a3556bde7398403060200d9f901",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "also add 2 cases of gloves thx",
+                "quantity": 2.0,
+                "description": "gloves",
+                "explicit_sku": null,
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "also add 2 cases of gloves thx",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1475,
+          "completion_tokens": 227,
+          "latency_ms": 447
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "also add 2 cases of gloves thx",
+                "candidates": [
+                  {
+                    "sku": "HPS-1001",
+                    "name": "Nitrile Gloves, Blue, Medium",
+                    "status": "ACTIVE"
+                  },
+                  {
+                    "sku": "HPS-1002",
+                    "name": "Nitrile Gloves, Blue, Large",
+                    "status": "ACTIVE"
+                  },
+                  {
+                    "sku": "HPS-1003",
+                    "name": "Nitrile Gloves, Blue, Small",
+                    "status": "ACTIVE"
+                  },
+                  {
+                    "sku": "HPS-1004",
+                    "name": "Vinyl Gloves, Clear, Medium",
+                    "status": "DISCONTINUED"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C011",
+              "name": "Union Street Deli"
+            },
+            "addresses": [
+              {
+                "id": "S014",
+                "name": "Union Street Deli",
+                "address": "210 Union Street, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E036": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "fff0e6d3afe45cbb0f20876d172c67ac3b581ddba3ba4e32d6343d341c0457ce",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "Hi, can we get our usual takeout order for Friday? Thanks! Maria",
+                "quantity": 4.0,
+                "description": "HPS-1408",
+                "explicit_sku": "HPS-1408",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "Hi, can we get our usual takeout order for Friday? Thanks! Maria",
+                "quantity": 6.0,
+                "description": "HPS-1402",
+                "explicit_sku": "HPS-1402",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "Hi, can we get our usual takeout order for Friday? Thanks! Maria",
+                "quantity": 2.0,
+                "description": "HPS-1502",
+                "explicit_sku": "HPS-1502",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi, can we get our usual takeout order for Friday? Thanks! Maria",
+            "customer_po": null,
+            "destination": "Bluefin Bistro - Pier Street",
+            "order_number": null,
+            "requested_date": "2026-11-03",
+            "history_reference": "usual",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1713,
+          "completion_tokens": 760,
+          "latency_ms": 1049
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [
+              {
+                "po": "",
+                "so": "SO-HP-00000001",
+                "lines": [
+                  {
+                    "sku": "HPS-1408",
+                    "ordered": 4,
+                    "shipped": 0
+                  },
+                  {
+                    "sku": "HPS-1402",
+                    "ordered": 6,
+                    "shipped": 0
+                  },
+                  {
+                    "sku": "HPS-1502",
+                    "ordered": 2,
+                    "shipped": 0
+                  }
+                ],
+                "status": "OPEN",
+                "ship_to": "S001",
+                "requested_date": "2026-11-05"
+              },
+              {
+                "po": "",
+                "so": "SO-24053",
+                "lines": [
+                  {
+                    "sku": "HPS-1401",
+                    "ordered": 10,
+                    "shipped": 10
+                  },
+                  {
+                    "sku": "HPS-1403",
+                    "ordered": 5,
+                    "shipped": 5
+                  },
+                  {
+                    "sku": "HPS-1404",
+                    "ordered": 5,
+                    "shipped": 5
+                  }
+                ],
+                "status": "SHIPPED",
+                "ship_to": "S001",
+                "requested_date": "2026-10-22"
+              },
+              {
+                "po": "",
+                "so": "SO-24054",
+                "lines": [
+                  {
+                    "sku": "HPS-1401",
+                    "ordered": 10,
+                    "shipped": 10
+                  },
+                  {
+                    "sku": "HPS-1403",
+                    "ordered": 5,
+                    "shipped": 5
+                  },
+                  {
+                    "sku": "HPS-1404",
+                    "ordered": 5,
+                    "shipped": 5
+                  },
+                  {
+                    "sku": "HPS-1407",
+                    "ordered": 4,
+                    "shipped": 4
+                  }
+                ],
+                "status": "SHIPPED",
+                "ship_to": "S001",
+                "requested_date": "2026-10-08"
+              }
+            ],
+            "matches": [],
+            "customer": {
+              "id": "C001",
+              "name": "Bluefin Bistro Group"
+            },
+            "addresses": [
+              {
+                "id": "S001",
+                "name": "Bluefin Bistro - Pier Street",
+                "address": "14 Pier Street, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E037": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "93932b2592acf7c6b609132d54856ac1ce9b7b7789d70059895abb299ed77eb6",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "unspecified",
+                "change": "set",
+                "evidence": "5 kraft bags #8",
+                "quantity": 5.0,
+                "description": "Kraft Paper Bag, #8",
+                "explicit_sku": "HPS-1502",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "2 cs napkins",
+                "quantity": 2.0,
+                "description": "Dinner Napkins, 2-ply, White",
+                "explicit_sku": "HPS-1407",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "hi can u also send 5 kraft bags #8 and 2 cs napkins thx",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1475,
+          "completion_tokens": 313,
+          "latency_ms": 548
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "hi can u also send 5 kraft bags #8",
+                "candidates": [
+                  {
+                    "sku": "HPS-1502",
+                    "name": "Kraft Paper Bag, #8",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "2 cs napkins thx",
+                "candidates": [
+                  {
+                    "sku": "HPS-1407",
+                    "name": "Dinner Napkins, 2-ply, White",
+                    "status": "ACTIVE"
+                  },
+                  {
+                    "sku": "HPS-1408",
+                    "name": "Wooden Cutlery Kit (fork, knife, napkin)",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C017",
+              "name": "Maple Leaf Bakery"
+            },
+            "addresses": [
+              {
+                "id": "S020",
+                "name": "Maple Leaf Bakery",
+                "address": "33 Maple Road, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E038": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "8ea4e7ddb80dcedca62da148216a36086fda17707ae210e5861c3d58e1d7a12b",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "HPS-1001 - 6 cases",
+                "quantity": 6.0,
+                "description": "Nitrile Gloves, Blue, Medium",
+                "explicit_sku": "HPS-1001",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "HPS-1101 - 10 cases",
+                "quantity": 10.0,
+                "description": "Multifold Paper Towels, White",
+                "explicit_sku": "HPS-1101",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "HPS-1305 - 4 cases",
+                "quantity": 4.0,
+                "description": "Hand Sanitizer Gel Refill, 1000 ml",
+                "explicit_sku": "HPS-1305",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "New PO SSL-7790:\n\nHPS-1001 - 6 cases\nHPS-1101 - 10 cases\nHPS-1305 - 4 cases",
+            "customer_po": "SSL-7790",
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1528,
+          "completion_tokens": 345,
+          "latency_ms": 47705
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "HPS-1001 - 6 cases",
+                "candidates": [
+                  {
+                    "sku": "HPS-1001",
+                    "name": "Nitrile Gloves, Blue, Medium",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1101 - 10 cases",
+                "candidates": [
+                  {
+                    "sku": "HPS-1101",
+                    "name": "Multifold Paper Towels, White",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "HPS-1305 - 4 cases",
+                "candidates": [
+                  {
+                    "sku": "HPS-1305",
+                    "name": "Hand Sanitizer Gel Refill, 1000 ml",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C020",
+              "name": "Seaside Senior Living"
+            },
+            "addresses": [
+              {
+                "id": "S023",
+                "name": "Seaside Senior Living",
+                "address": "400 Seaside Road, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E039": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "af8c61b8942a4eed0cd03fdef803ceebc41228727c0c1aaf61b80c0318dbb994",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "4 cases of foam soap refills",
+                "quantity": 4.0,
+                "description": "foam soap refills",
+                "explicit_sku": "HPS-1304",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "5 cases of jumbo toilet tissue",
+                "quantity": 5.0,
+                "description": "jumbo toilet tissue",
+                "explicit_sku": "HPS-1104",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi,\n\nPlease send 4 cases of foam soap refills and 5 cases of jumbo toilet tissue.\n\nThanks,\nNora",
+            "customer_po": null,
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1459,
+          "completion_tokens": 306,
+          "latency_ms": 792
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Please send 4 cases of foam soap refills",
+                "candidates": [
+                  {
+                    "sku": "HPS-1304",
+                    "name": "Foam Hand Soap Refill, 1000 ml",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "5 cases of jumbo toilet tissue.",
+                "candidates": [
+                  {
+                    "sku": "HPS-1104",
+                    "name": "Jumbo Toilet Tissue, 9in Roll",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C008",
+              "name": "Riverside Medical Clinic"
+            },
+            "addresses": [
+              {
+                "id": "S011",
+                "name": "Riverside Medical Clinic",
+                "address": "12 River Road, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    },
+    "E040": {
+      "prompt_version": "intake.4.single",
+      "source_digest": "be8d7d17c5013322ce8458eb3f2c9ed18bb22e636e546bc9793478c2b8f0a6e7",
+      "data": {
+        "requests": [
+          {
+            "items": [
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "Dinner napkins - 10 cs",
+                "quantity": 10.0,
+                "description": "Dinner napkins",
+                "explicit_sku": "HPS-1407",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "Wooden cutlery kits - 10 cs",
+                "quantity": 10.0,
+                "description": "Wooden cutlery kits",
+                "explicit_sku": "HPS-1408",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "12 oz hot cups - 8 cs",
+                "quantity": 8.0,
+                "description": "12 oz hot cups",
+                "explicit_sku": "HPS-1403",
+                "requested_unit_price": null
+              },
+              {
+                "unit": "case",
+                "change": "set",
+                "evidence": "Lids for the hot cups - 8 cs",
+                "quantity": 8.0,
+                "description": "Lids for the hot cups",
+                "explicit_sku": "HPS-1404",
+                "requested_unit_price": null
+              }
+            ],
+            "intent": "order",
+            "evidence": "Hi,\n\nFor our gala on Nov 14, PO BV-0420:\n\nDinner napkins - 10 cs\nWooden cutlery kits - 10 cs\n12 oz hot cups - 8 cs\nLids for the hot cups - 8 cs\n\nThanks,\nOlivia",
+            "customer_po": "BV-0420",
+            "destination": null,
+            "order_number": null,
+            "requested_date": null,
+            "history_reference": "none",
+            "mentions_attachment": false
+          }
+        ]
+      },
+      "original_calls": [
+        {
+          "step": "strict_extract",
+          "prompt_tokens": 1597,
+          "completion_tokens": 423,
+          "latency_ms": 675
+        }
+      ],
+      "original_tools": [
+        {
+          "name": "inspect_erp",
+          "result": {
+            "history": [],
+            "matches": [
+              {
+                "query": "Dinner napkins - 10 cs",
+                "candidates": [
+                  {
+                    "sku": "HPS-1407",
+                    "name": "Dinner Napkins, 2-ply, White",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "Wooden cutlery kits - 10 cs",
+                "candidates": [
+                  {
+                    "sku": "HPS-1408",
+                    "name": "Wooden Cutlery Kit (fork, knife, napkin)",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "12 oz hot cups - 8 cs",
+                "candidates": [
+                  {
+                    "sku": "HPS-1403",
+                    "name": "Paper Hot Cup, 12 oz",
+                    "status": "ACTIVE"
+                  }
+                ]
+              },
+              {
+                "query": "Lids for the hot cups - 8 cs",
+                "candidates": [
+                  {
+                    "sku": "HPS-1404",
+                    "name": "Hot Cup Lid, fits 12-16 oz",
+                    "status": "ACTIVE"
+                  }
+                ]
+              }
+            ],
+            "customer": {
+              "id": "C016",
+              "name": "Bayfront Event Venue"
+            },
+            "addresses": [
+              {
+                "id": "S019",
+                "name": "Bayfront Event Venue",
+                "address": "2 Bayfront Promenade, Port Harbor",
+                "default": true
+              }
+            ],
+            "registered_contact": true
+          },
+          "selected_by": "application"
+        },
+        {
+          "name": "save_proposal",
+          "requests": 1,
+          "selected_by": "application after validated extraction"
+        }
+      ]
+    }
+  }
+}

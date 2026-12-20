@@ -27,7 +27,7 @@
       <td><a class="row-link" href="{% url 'console:email' email.pk %}">{% if email.case_id and email.case.display_title != email.case.title %}{{ email.case.display_title }}{% else %}{{ email.subject|default:"(No subject)" }}{% endif %}</a>
         <small>{% if email.case_id and email.case.display_title != email.case.title %}Subject · {{ email.subject|default:"(No subject)" }}{% else %}{{ email.account_name }}{% endif %}</small></td>
       <td><span class="mono">{{ email.received_at|date:"H:i" }}</span><small>{{ email.received_at|date:"M j, Y" }}</small></td>
-      <td><span class="badge {{ email.summary.state }}">{{ email.summary.state|readable }}</span>{% if email.summary.order_count > 1 %}<small>{{ email.summary.released }} of {{ email.summary.order_count }} released</small>{% endif %}</td>
+      <td><span class="badge {{ email.summary.state }}">{{ email.summary.state|readable }}</span>{% if email.reply_state %}<small>{{ email.reply_state }}</small>{% endif %}{% if email.summary.order_count > 1 %}<small>{{ email.summary.released }} of {{ email.summary.order_count }} released</small>{% endif %}</td>
       <td><a class="id-link" href="{% url 'console:email' email.pk %}">{{ email.email_id }} <span aria-hidden="true">↗</span></a></td>
     </tr>
   {% endfor %}</tbody></table></div>

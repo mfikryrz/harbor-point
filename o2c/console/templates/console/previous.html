@@ -1,0 +1,32 @@
+{% load console_format %}
+{% if proposal.previous %}
+<section class="review-block">
+  <h4>Previous orders</h4>
+  <p class="muted">{{ proposal.ship_to.name }} · {{ proposal.ship_to.address }}</p>
+  {% if proposal.shipped %}
+  <div class="table-scroll"><table class="comparison">
+    <caption class="sr">Quantities on shipped orders at this destination</caption>
+    <thead><tr><th scope="col">Product</th>{% for order in proposal.shipped %}<th scope="col"><a href="{% url 'console:order' order.pk %}">{{ order.pk }}</a><small>{{ order.order_date|date:"M j, Y" }} · Shipped</small></th>{% endfor %}</tr></thead>
+    <tbody>{% for row in proposal.comparison %}<tr{% if row.different %} class="varies"{% endif %}>
+      <th scope="row">{{ row.product.name }}<small>{{ row.product.pk }}{% if row.different %} · Quantity differs{% endif %}</small></th>
+      {% for qty in row.counts %}<td>{% if qty %}{{ qty }} {{ row.product.sell_uom }}{% else %}None{% endif %}</td>{% endfor %}
+    </tr>{% endfor %}</tbody>
+    <tfoot><tr><th scope="row">Previous total</th>{% for order in proposal.shipped %}<td>{{ order.total|usd }}</td>{% endfor %}</tr>
+    {% if proposal.editable and not proposal.open_question %}<tr><td>Preview at current prices</td>{% for order in proposal.shipped %}<td><a href="{% url 'console:edit' proposal.pk %}?from_order={{ order.pk|urlencode }}" aria-label="Use {{ order.pk }} as draft">Use as draft</a></td>{% endfor %}</tr>{% endif %}</tfoot>
+  </table></div>
+  {% endif %}
+  {% for order in proposal.previous %}<details class="prior-lines"><summary>{{ order.pk }} · {{ order.status|readable }} · {{ order.order_date|date:"M j, Y" }} · {{ order.total|usd }}</summary>
+    <ul>{% for row in order.items %}<li>{{ row.product_id }} · {{ row.product.name }} · {{ row.qty_ordered }} {{ row.product.sell_uom }} × {{ row.unit_price|usd }} · {{ row.qty_shipped }} shipped</li>{% endfor %}</ul>
+    <a href="{% url 'console:order' order.pk %}">View order {{ order.pk }} →</a>
+  </details>{% endfor %}
+</section>
+{% elif proposal.editable and proposal.evidence.previous_orders != None and proposal.contact %}
+<p class="proposal-summary">No matching previous order at this destination. Ask the buyer for the reference and quantities.</p>
+{% endif %}
+
+{% if proposal.earlier_drafts %}
+<div class="review-block"><h4>Earlier requests from this buyer</h4>
+  <p class="muted">Confirm the relationship with the buyer. These drafts remain separate.</p>
+  {% for draft in proposal.earlier_drafts %}<a href="{% url 'console:case' draft.case_id %}">{{ draft.source_email_id }} · {{ draft.source_email.subject }} · {{ draft.status|readable }}</a>{% endfor %}
+</div>
+{% endif %}

@@ -11,6 +11,7 @@ import unicodedata
 from o2c.agent.catalog import SKU, concepts
 from o2c.agent.dates import delivery_date
 from o2c.agent.provider import business_text
+from o2c.agent.grounding import VARIANTS
 from o2c.agent.tools import check_availability, check_credit, conversion, order_summary
 from o2c.workflow.services import LedgerError, effective_price
 
@@ -171,7 +172,15 @@ def _line(item, tools, text, target, action):
         query = SKU.sub("", item.evidence)
     elif len(concepts(item.evidence)) == 1:
         query = item.evidence
-    match = tools.catalog.resolve(query, explicit, item.evidence, order_skus=existing.keys())
+    # Shared noun in "N boxes of medium nitrile gloves and M boxes of small".
+    # Match the exact clause, keeping the individual count separate from the product context.
+    context = item.evidence
+    for pair in VARIANTS.finditer(text):
+        if pair[4].casefold() == item.evidence.casefold():
+            query = f"{pair[6]} {pair[3]} gloves"
+            context = pair[0]
+            break
+    match = tools.catalog.resolve(query, explicit, context, order_skus=existing.keys())
     if match.issue:
         issues.append(match.issue)
     p = match.product
@@ -222,6 +231,7 @@ def _line(item, tools, text, target, action):
             issues.append("Inventory could not be verified for this product.")
     details = {
         "source": item.evidence,
+        **({"shared_context": context} if context != item.evidence else {}),
         "explicit_sku": explicit,
         "candidates": match.evidence(),
         "requested_quantity": item.quantity,

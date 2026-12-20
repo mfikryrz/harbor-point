@@ -78,6 +78,8 @@ def begin(proposal_id, version, user, operation, payload=None, *, automatic=Fals
         return Command(proposal, key, actor, fingerprint, True)
     if prior or version != proposal.version:
         raise LedgerError("conflict", "The proposal changed. Reload its latest version before continuing.")
+    if operation in {"release", "submit_price", "approve_price"} and proposal.questions.filter(closed_at=None).exists():
+        raise LedgerError("conflict", "Review the open customer question before making a commitment.")
     return Command(proposal, key, actor, fingerprint, False)
 
 

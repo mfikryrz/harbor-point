@@ -18,7 +18,7 @@
 <section class="panel padded control-section">
   <h2>Parked jobs <span class="count">{{ parked|length }}</span></h2>
   {% if parked %}<div class="table-scroll"><table><thead><tr><th>Job</th><th>Attempts</th><th>Last error</th><th>Action</th></tr></thead><tbody>
-  {% for job in parked %}<tr><td>{% if job.kind == "email" %}<a href="{% url 'console:email' job.source %}">{{ job.source }}</a>{% else %}Notification {{ job.source }}{% endif %}</td><td>{{ job.attempts }}</td><td>{{ job.error }}</td><td>
+  {% for job in parked %}<tr><td>{% if job.kind == "email" %}<a href="{% url 'console:email' job.source %}">{{ job.source }}</a>{% elif job.kind == "reply" %}Customer reply #{{ job.source }}{% else %}Notification {{ job.source }}{% endif %}</td><td>{{ job.attempts }}</td><td>{{ job.error }}</td><td>
     <form method="post" action="{% url 'console:retry_job' job.pk %}">{% csrf_token %}<button type="submit" class="btn small secondary">Retry job</button></form>
   </td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">No jobs are waiting for a manual retry.</p>{% endif %}
 </section>

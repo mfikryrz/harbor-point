@@ -5,6 +5,21 @@
 <header class="hero"><div><div class="eyebrow">Proposal #{{ proposal.pk }} · v{{ proposal.version }}</div><h1>Edit draft</h1><p>Save your changes, then review the updated proposal before approval.</p></div><span class="badge {{ proposal.status }}">{{ proposal.status|readable }}</span></header>
 <form method="post" class="draft-form" data-draft data-reference-url="{% url 'console:draft_reference' proposal.pk %}">
   {% csrf_token %}{{ form.version }}{{ form.version.errors }}{{ form.non_field_errors }}{{ formset.management_form }}{{ formset.non_form_errors }}
+  {% if prior or reply %}
+  <section class="panel padded stack-sm">
+    <h2>Review proposed changes</h2>
+    {% if reply %}<strong>Reply from {{ reply.notice.recipient }}</strong><blockquote>{{ reply.reply }}</blockquote>
+    <p>{{ reply.suggestion.summary|default:"Review the customer’s message manually." }}</p>{% endif %}
+    {% if prior %}<p>Based on <a href="{% url 'console:order' prior.pk %}">{{ prior.pk }}</a>. Only products and quantities carry over. Existing draft items stay in place.</p>{% endif %}
+    {% for row in preview_changes %}
+    <div class="preview-row"><strong>{{ row.product.name }} · {{ row.product.pk }}</strong><span>{% if row.before != None %}{{ row.before }} → {% else %}Add {% endif %}{{ row.quantity }} {{ row.product.sell_uom }} × {{ row.price|usd }}</span><span>{{ row.available|default_if_none:"Unknown" }} available</span></div>
+    {% endfor %}
+    {% if preview_changes %}<p>Selected items at ERP prices <strong>{{ selection_total|usd }}</strong> · Remaining credit <strong>{{ remaining|usd }}</strong></p>
+    <small>Initial preview only. Check the editable totals below. Final stock, pricing and credit checks run on approval.</small>{% endif %}
+    {% for warning in warnings %}<p class="issue-box">{{ warning }}</p>{% endfor %}
+    <p>Verify each change and record the buyer’s confirmation below. Saving closes this question if one is open.</p>
+  </section>
+  {% endif %}
   <section class="panel padded stack-sm">
     <h2>Order details</h2>
     <div class="form-grid">
@@ -18,37 +33,21 @@
   <section class="panel padded stack-sm">
     <h2>Order lines</h2>
     {% for line, fields in line_rows %}
-    <fieldset class="line-edit" data-line data-price="{% if not form.is_bound and proposal.customer_id and line.product_id %}{{ line.unit_price|default_if_none:'' }}{% endif %}">
-      <legend>Line {{ forloop.counter }}{% if line.buyer_text %} · Buyer wrote “{{ line.buyer_text }}”{% elif line.description %} · {{ line.description }}{% endif %}</legend>
-      {{ fields.line_id }}{{ fields.line_id.errors }}{{ fields.non_field_errors }}
-      <div class="form-grid edit-fields">
-        <div>{{ fields.product.label_tag }}{{ fields.product }}{{ fields.product.errors }}</div>
-        <div>{{ fields.quantity.label_tag }}{{ fields.quantity }}{{ fields.quantity.errors }}</div>
-        <div>{{ fields.requested_price.label_tag }}{{ fields.requested_price }}{{ fields.requested_price.errors }}</div>
-      </div>
-      <div class="price-meta">
-        <span>ERP reference <strong data-reference aria-live="polite">{% if not form.is_bound and proposal.customer_id and line.product_id and line.unit_price != None %}{{ line.unit_price|usd }}/{{ line.product.sell_uom }}{% else %}Pending{% endif %}</strong></span>
-        <span>Pack size <strong data-pack>{% if not form.is_bound and line.product_id %}{{ line.product.pack|default:"—" }}{% else %}—{% endif %}</strong></span>
-        <span>Line total <strong data-line-total>{% if form.is_bound %}Pending{% else %}{{ line.extended|usd }}{% endif %}</strong></span>
-      </div>
-      {% if line.issues %}<div class="issue-box">
-        {% if line.suggestion %}<strong>Suggested SKU</strong> · {{ line.suggestion.sku }} · {{ line.suggestion.name }}{% endif %}
-        <ul>
-          {% if line.unconfirmed_unit %}<li>Confirm the quantity with the buyer in the selling unit of the selected product.</li>{% endif %}
-          {% for issue in line.review_notes %}<li>{{ issue }}</li>{% endfor %}
-        </ul>
-        <label class="check">{{ fields.resolve_issues }} {{ fields.resolve_issues.label }}</label>
-      </div>{% endif %}
-    </fieldset>
-    {% empty %}<p class="muted">This proposal has no product lines.</p>{% endfor %}
+    {% include "console/edit_line.html" with number=forloop.counter %}
+    {% empty %}{% if proposal.action == 'cancel' %}<p class="muted">Cancellation applies to the referenced order.</p>{% else %}<p class="muted" data-no-items>Add the confirmed products and quantities in whole selling units.</p>{% endif %}{% endfor %}
+    {% if proposal.action == "create" or proposal.action == "revise" %}
+    <template id="new-line">{% include "console/edit_line.html" with fields=formset.empty_form only %}</template>
+    <div><button type="button" class="btn secondary small" data-add-line>+ Add product</button></div>
+    {% endif %}
     <div class="calc-total"><span>Proposed lines total</span><strong data-grand-total aria-live="polite">{% if form.is_bound %}Pending{% else %}{{ proposal.display_total|usd }}{% endif %}</strong></div>
   </section>
   <section class="panel padded stack-sm">
     <h2>Verification</h2>
     {% if proposal.reasons %}<div class="issue-box"><ul>{% for reason in proposal.reasons %}<li>{{ reason }}</li>{% endfor %}</ul><label class="check">{{ form.resolve_reasons }} {{ form.resolve_reasons.label }}</label></div>{% endif %}
     <label class="check">{{ form.customer_confirmed }} {{ form.customer_confirmed.label }}</label>
+    <small data-note-help>Record who confirmed the details when resolving issues or changing items. Adding or removing a product also requires customer confirmation.</small>
     {{ form.note.label_tag }}{{ form.note }}{{ form.note.errors }}
-    <div class="button-row"><button type="submit" class="btn">Save draft</button><a class="btn quiet" href="{% url 'console:case' proposal.case_id %}">Cancel</a></div>
+    <div class="button-row"><button type="submit" class="btn">{% if prior or reply %}Apply to draft{% else %}Save draft{% endif %}</button><a class="btn quiet" href="{% url 'console:case' proposal.case_id %}">Cancel</a></div>
   </section>
 </form>
 {{ address_customers|json_script:"address-customers" }}

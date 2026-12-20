@@ -3,7 +3,7 @@
 {% if evidence.date_resolution.verified %}<p><strong>Verified delivery date</strong> · {{ evidence.date_resolution.verified }}</p>{% endif %}
 {% for line in evidence.lines %}
 <section class="line-check"><h4>Line {{ forloop.counter }}{% if line.explicit_sku %} · {{ line.explicit_sku }}{% endif %}</h4>
-{% if line.source %}<blockquote>{{ line.source }}</blockquote>{% endif %}
+{% if line.source %}<blockquote>{{ line.shared_context|default:line.source }}</blockquote>{% endif %}
 <dl class="detail-fields">
 <dt>Quantity requested</dt><dd>{% if line.requested_quantity != None %}{{ line.requested_quantity|floatformat:"-4" }}{% if line.source_unit and line.source_unit != "unspecified" %} ({{ line.source_unit }}){% endif %}{% else %}Unspecified{% endif %}</dd>
 <dt>Catalog candidates</dt><dd>{% for candidate in line.candidates %}<div>{{ candidate.name }} · {{ candidate.sku }} · {{ candidate.status }}</div>{% empty %}None recorded{% endfor %}</dd>

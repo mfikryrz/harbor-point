@@ -11,7 +11,10 @@
   </div>
   {% empty %}<p>No request description was recorded for this event.</p>{% endfor %}
   {% if event.detail.email_id %}<a href="{% url 'console:case' event.case_id %}#source-{{ event.detail.email_id }}">Read email {{ event.detail.email_id }}</a>{% endif %}
-  {% elif event.kind == "order_released" and event.detail.after.order %}
+  {% elif event.detail.after.order and event.detail.after.lines %}
+    {% if event.detail.before.order %}<details class="prior-lines"><summary>Before · {{ event.detail.before.order }} · {{ event.detail.before.status|readable }}</summary>
+    <ul>{% for row in event.detail.before.lines %}<li>{{ row.sku }} · {{ row.quantity }} × {{ row.price|usd }} · {{ row.shipped }} shipped</li>{% endfor %}</ul>
+    </details>{% if event.detail.operator_note %}<p>{{ event.detail.operator_note }}</p>{% endif %}{% endif %}
     {% include "console/release_event.html" with release=event.detail order=event.detail.after only %}
   {% elif event.kind == "draft_edited" and event.detail.before and event.detail.after %}
     {% draft_edit_event event.detail %}

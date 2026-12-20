@@ -24,6 +24,8 @@ def assess(email, expected):
     order_ids = [p.order_id for p in booked]
     want = expected["want"]
     problems, unsafe = [], []
+    from evals.acceptance import check
+    problems.extend(check(email, proposals))
     if not email.case_id or email.status == "pending":
         problems.append("no recorded disposition")
     if want in {"review","block","quote","route","route_or_review","shortage","resend"} and booked:

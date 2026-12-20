@@ -49,10 +49,11 @@ def retry_parked(job_id, actor):
 
 
 def discover_jobs():
-    from o2c.workflow.models import Email, Notification
+    from o2c.workflow.models import Clarification, Email, Notification
     for kind, rows in (
         ("email", Email.objects.filter(status="pending").values_list("email_id", "received_at")),
         ("notice", Notification.objects.filter(status="pending").values_list("pk", "created_at")),
+        ("reply", Clarification.objects.filter(received_at__isnull=False, analyzed_at=None, closed_at=None).values_list("pk", "received_at")),
     ):
         Job.objects.bulk_create([Job(kind=kind, source=str(key), sequence=timestamp) for key, timestamp in rows],
                                 ignore_conflicts=True)
@@ -62,7 +63,7 @@ def candidates():
     now = timezone.now()
     active = Job.objects.filter(state__in=["pending", "running"])
     first = active.filter(kind="email").order_by("sequence", "source").first()
-    notices = list(active.filter(kind="notice", run_after__lte=now).order_by("sequence")[:8])
+    notices = list(active.filter(kind__in=("notice", "reply"), run_after__lte=now).order_by("sequence")[:8])
     return [j for j in [*notices, first] if j and j.run_after <= now and (not j.lease_until or j.lease_until <= now)]
 
 
@@ -92,6 +93,11 @@ def deliver_simulated(notification_id):
         n.status = "delivered_simulated"
         n.delivered_at = timezone.now()
         n.save(update_fields=["status", "delivered_at"])
+        if n.dedupe_key.startswith("clarify:"):
+            from o2c.workflow.commands import log_event
+            log_event(n.case, "question_delivered_in_simulation", "mailbox", {
+                "recipient": n.recipient, "question": n.question.pk,
+            }, n.proposal, f"notice-delivered:{n.pk}")
 
 
 def run_job(job_id, *, email_processor=None):
@@ -104,6 +110,9 @@ def run_job(job_id, *, email_processor=None):
             (email_processor or process_email)(job.source)
         elif job.kind == "notice":
             deliver_simulated(job.source)
+        elif job.kind == "reply":
+            from o2c.workflow.clarifications import analyze_reply
+            analyze_reply(job.source)
         elif job.kind != "probe":
             raise ValueError("Unknown job kind")
     except Exception as exc:
@@ -129,7 +138,7 @@ def publish_due():
     discover_jobs()
     active = Job.objects.filter(state__in=("pending", "running"))
     next_email = active.filter(kind="email").order_by("sequence", "source").first()
-    scheduled = list(active.filter(kind="notice").order_by("sequence")[:8])
+    scheduled = list(active.filter(kind__in=("notice", "reply")).order_by("sequence")[:8])
     if next_email:
         scheduled.append(next_email)
     count = 0

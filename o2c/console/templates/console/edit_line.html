@@ -1,0 +1,25 @@
+{% load console_format %}
+    <fieldset class="line-edit" data-line data-price="{% if not form.is_bound and proposal.customer_id and line.product_id %}{{ line.unit_price|default_if_none:'' }}{% endif %}">
+      <legend>{% if number %}Line {{ number }}{% else %}New item{% endif %}{% if line.buyer_text %} · Buyer wrote “{{ line.buyer_text }}”{% elif line.description %} · {{ line.description }}{% endif %}</legend>
+      {{ fields.line_id }}{{ fields.line_id.errors }}{{ fields.non_field_errors }}
+      <div class="form-grid edit-fields">
+        <div>{{ fields.product.label_tag }}{{ fields.product }}{{ fields.product.errors }}</div>
+        <div>{{ fields.quantity.label_tag }}{{ fields.quantity }}{{ fields.quantity.errors }}</div>
+        <div>{{ fields.requested_price.label_tag }}{{ fields.requested_price }}{{ fields.requested_price.errors }}</div>
+      </div>
+      <div class="price-meta">
+        <span>ERP reference <strong data-reference aria-live="polite">{% if not form.is_bound and proposal.customer_id and line.product_id and line.unit_price != None %}{{ line.unit_price|usd }}/{{ line.product.sell_uom }}{% else %}Pending{% endif %}</strong></span>
+        <span>Pack size <strong data-pack>{% if not form.is_bound and line.product_id %}{{ line.product.pack|default:"—" }}{% else %}—{% endif %}</strong></span>
+        <span data-physical></span>
+        <span>Line total <strong data-line-total>{% if form.is_bound %}Pending{% else %}{{ line.extended|usd }}{% endif %}</strong></span>
+      </div>
+      {% if line.issues %}<div class="issue-box">
+        {% if line.suggestion %}<strong>Suggested SKU</strong> · {{ line.suggestion.sku }} · {{ line.suggestion.name }}{% endif %}
+        <ul>
+          {% if line.unconfirmed_unit %}<li>Confirm the quantity with the buyer in the selling unit of the selected product.</li>{% endif %}
+          {% for issue in line.review_notes %}<li>{{ issue }}</li>{% endfor %}
+        </ul>
+        <label class="check">{{ fields.resolve_issues }} {{ fields.resolve_issues.label }}</label>
+      </div>{% endif %}
+      <label class="check remove-line">{{ fields.remove }} {{ fields.remove.label }}</label>
+    </fieldset>

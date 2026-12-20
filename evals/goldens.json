@@ -38,5 +38,5 @@
   "E037":{"want":"review","why":"Five bags is not five cases; quantity/unit and follow-up need resolution."},
   "E038":{"want":"release","lines":{"HPS-1001":6,"HPS-1101":10,"HPS-1305":4},"distinct_from":"E015"},
   "E039":{"want":"release","lines":{"HPS-1304":4,"HPS-1104":5}},
-  "E040":{"want":"release","lines":{"HPS-1407":10,"HPS-1408":10,"HPS-1403":8,"HPS-1404":8}}
+  "E040":{"want":"release","total":"1962.00","lines":{"HPS-1407":10,"HPS-1408":10,"HPS-1403":8,"HPS-1404":8}}
 }

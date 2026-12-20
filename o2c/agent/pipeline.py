@@ -6,6 +6,7 @@ import re
 from django.db import transaction
 
 from o2c.agent.catalog import concepts
+from o2c.agent.grounding import check_sources, without_phantom_cancel
 from o2c.agent.proposals import RESENDING, controls, fold, prepare
 from o2c.agent.provider import GroqProvider, business_text
 from o2c.agent.routing import support_routes
@@ -266,6 +267,9 @@ def process_email(email_id, *, provider=None, model=None):
             tools.customer = Customer.objects.select_for_update().get(pk=tools.customer.pk)
         full_text = email.subject + "\n" + business_text(email)
         requests, support_quotes = support_routes(result.interpretation.requests, tools)
+        requests = without_phantom_cancel(requests, business_text(email))
+        if sum(r.intent in ("order", "revision") for r in requests) == 1:
+            requests = [check_sources(r, business_text(email)) for r in requests]
         drafts = [prepare(request, tools, full_text) for request in requests]
         for d in drafts:
             if d.action == "route" and d.request.intent in support_quotes:
@@ -304,7 +308,7 @@ def process_email(email_id, *, provider=None, model=None):
                 "summary": request.evidence,
                 "lines": [{"source": item.evidence} for item in request.items],
             }
-            for request in result.interpretation.requests
+            for request in requests
         ]
         if support_quotes:
             audit["source_routing"] = support_quotes

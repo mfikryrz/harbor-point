@@ -23,6 +23,8 @@
   {% empty %}<p class="release-section">Saved with the same order details and line values.</p>{% endfor %}
   {% if detail.operator_note or detail.customer_confirmed != None %}
     <div class="release-section">
+      {% if detail.from_order %}<p>Based on <a href="{% url 'console:order' detail.from_order %}">{{ detail.from_order }}</a></p>{% endif %}
+      {% if detail.reply_id %}<p>Customer reply #{{ detail.reply_id }}</p>{% endif %}
       {% if detail.operator_note %}<strong>Operator’s note</strong><p class="note">{{ detail.operator_note }}</p>{% endif %}
       {% if detail.customer_confirmed != None %}<small>Customer confirmation checkbox · {{ detail.customer_confirmed|yesno:"Checked,Unchecked" }}</small>{% endif %}
     </div>
