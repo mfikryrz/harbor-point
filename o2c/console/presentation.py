@@ -82,7 +82,8 @@ def describe_line(line, evidence):
         question = f"Confirm the number of {unit}s with the buyer."
         if product.pack:
             question += f" Each {unit} of {product.pk} contains {product.pack}."
-        line.review_notes = [question] + [
+        line.unit_question = question
+        line.review_notes = [
             note for note in line.issues
             if not note.startswith(("Confirm the quantity and selling unit", "Confirm 'unspecified' against"))
         ]

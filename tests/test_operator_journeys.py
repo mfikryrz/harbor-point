@@ -297,14 +297,19 @@ def test_edit_replaces_obsolete_price_reference(desk):
     price = row.locator("[data-reference]")
     total = row.locator("[data-line-total]")
     product = row.get_by_label("Product")
+    pack = row.locator("[data-pack]")
     expect(price).to_have_text("$33.00/CS")
+    expect(pack).to_have_text("500 bags")
     row.get_by_label("Quantity").fill("2")
     expect(total).to_have_text("$66.00")
     product.select_option("HPS-1407")
     expect(price).to_have_text("$52.00/CS")
+    expect(pack).to_have_text("3000 napkins")
+    expect(row).not_to_contain_text("500 bags")
     expect(total).to_have_text("$104.00")
     product.select_option("HPS-1409")
     expect(price).to_have_text("$39.00/EA")
+    expect(pack).to_have_text("1 roll")
     expect(total).to_have_text("$78.00")
     page.locator("#id_customer").select_option("")
     expect(price).to_have_text("Select a customer")
@@ -317,7 +322,42 @@ def test_edit_replaces_obsolete_price_reference(desk):
     page.route("**/reference-price/?*", lambda route: route.abort())
     product.select_option("HPS-1407")
     expect(price).to_contain_text("Price unavailable")
+    expect(pack).to_have_text("—")
     expect(total).to_have_text("Pending")
+
+
+def test_late_price_response_cannot_replace_the_last_selection(desk):
+    page, origin = desk
+    login(page, origin)
+    page.goto(origin + "/emails/E037/")
+    open_edit(page)
+    row = page.locator("fieldset").first
+    row.get_by_label("Quantity").fill("2")
+    # Hold a completed response so it can still arrive after the browser cancels its request.
+    page.evaluate("""() => {
+        const originalFetch = window.fetch.bind(window);
+        window.fetch = async (url, options) => {
+            const response = await originalFetch(url, options);
+            if (url.includes('HPS-1407')) {
+                const payload = await response.json();
+                await new Promise(resolve => window.releaseOld = resolve);
+                return {ok: response.ok, json: async () => payload};
+            }
+            return response;
+        };
+    }""")
+    sku = row.get_by_label("Product")
+    sku.select_option("HPS-1407")
+    page.wait_for_function("typeof window.releaseOld === 'function'")
+    expect(row.locator("[data-reference]")).to_have_text("Checking…")
+    expect(row.locator("[data-pack]")).to_have_text("—")
+    expect(row.locator("[data-line-total]")).to_have_text("Pending")
+    sku.select_option("HPS-1409")
+    expect(row.locator("[data-reference]")).to_have_text("$39.00/EA")
+    page.evaluate("window.releaseOld()")
+    expect(row.locator("[data-reference]")).to_have_text("$39.00/EA")
+    expect(row.locator("[data-pack]")).to_have_text("1 roll")
+    expect(row.locator("[data-line-total]")).to_have_text("$78.00")
 
 
 def test_edit_reprices_customer_contract_and_preserves_proposed_price(desk):

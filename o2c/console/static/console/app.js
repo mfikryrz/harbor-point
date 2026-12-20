@@ -42,6 +42,8 @@ if (draft) {
     requests.get(row)?.abort();
     const sku = row.querySelector("select").value;
     const label = row.querySelector("[data-reference]");
+    const pack = row.querySelector("[data-pack]");
+    pack.textContent = "—";
     row.dataset.price = "";
     updateTotals();
     if (!customer.value || !sku) {
@@ -64,6 +66,7 @@ if (draft) {
       }
       row.dataset.price = result.price;
       label.textContent = currency.format(result.price) + "/" + result.unit;
+      pack.textContent = result.pack || "—";
       updateTotals();
     } catch {
       if (!request.signal.aborted) label.textContent = "Price unavailable. Reselect to retry.";

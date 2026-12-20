@@ -25,6 +25,7 @@
         {% if line.suggestion %}<small>Suggested SKU · {{ line.suggestion.sku }} · {{ line.suggestion.name }}</small>
         {% else %}<small>SKU unconfirmed</small>{% endif %}
       {% endif %}
+      {% if line.unit_question %}<small class="issue-text">{{ line.unit_question }}</small>{% endif %}
       {% for issue in line.review_notes %}<small class="issue-text">{{ issue }}</small>{% endfor %}
     </td>
     <td data-label="Qty">

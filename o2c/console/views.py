@@ -326,7 +326,7 @@ def draft_reference(request, pk):
         price = reference_price(proposal, ProposalLine(product=product))
     except services.LedgerError as exc:
         return JsonResponse({"error": str(exc)}, status=422)
-    return JsonResponse({"price": price, "unit": product.sell_uom})
+    return JsonResponse({"price": price, "unit": product.sell_uom, "pack": product.pack})
 
 
 @operator_page

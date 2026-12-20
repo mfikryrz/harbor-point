@@ -106,7 +106,7 @@ def test_reference_preview_uses_customer_contract_and_checks_access(client, acco
     client.force_login(accounts[0])
     assert client.post(url, selection).status_code == 405
     result = client.get(url, selection)
-    assert result.json() == {"price": "59.00", "unit": "CS"}
+    assert result.json() == {"price": "59.00", "unit": "CS", "pack": "200 containers"}
     assert "no-store" in result["Cache-Control"]
     assert client.get(url, {**selection, "customer": "C017"}).json()["price"] == "64.00"
     assert client.get(url, {**selection, "sku": "UNKNOWN"}).status_code == 404
