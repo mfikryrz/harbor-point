@@ -1,4 +1,6 @@
-# Selected inbox run
+# Original selected inbox run
+
+The rows below preserve the first release record. See the [current review matrix](clarification/README.md) for the repeat-order, source and pricing corrections made after the initial release.
 
 **20b-release** · openai/gpt-oss-20b · Release replay of live extractions, 0 new calls · 40/40 observed.
 

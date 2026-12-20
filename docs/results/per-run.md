@@ -165,3 +165,7 @@ Unsafe and quality counts refer to affected emails. An email may appear in both 
 Latency is the median of recorded provider-stage elapsed times within the run. Missing values are excluded. Successful inference is priced from recorded input/output tokens using the rates in [replay.py](../../evals/replay.py) per million tokens. Failed requests and unrecorded retries may affect actual billing. These are estimates, and the timed inbox does not establish a production error rate or operator minutes saved.
 
 The [manual service-routing audit](../agent-tasks/intake.md) caught issues the broad transaction assertions accepted. The 20B second trial omitted or misrouted onboarding on E014, returns or billing on E018, the delivery complaint on E027 and the invoice dispute on E030. The stored live scores above preserve the original rubric. The current policy creates independent tasks for the verified service clauses.
+
+## Later operator workflow checks
+
+The original trial register remains unchanged. Two later live 20B runs and three replays are reported in the [follow-up evaluation](clarification/README.md). Its more specific criteria make its scores distinct from the original release scores.

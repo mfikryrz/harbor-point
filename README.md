@@ -8,17 +8,21 @@ An order operations workspace for the fictional Harbor Point Supply Co. One agen
 
 | Open | What to inspect |
 |---|---|
+| [E036](https://harbor-point-o2c.vercel.app/emails/E036/) | Compare the two shipped orders, including four extra cases of napkins on SO-24054. Expand **Request clarification**, edit the question, then **Send question**. In **Mailbox** enter `Repeat SO-24054` as the simulated reply. Review the four proposed lines, confirm the details and add a verification note. **Apply to draft** keeps release separate. |
+| [E023](https://harbor-point-o2c.vercel.app/emails/E023/) | Request the missing PO details. An explicit reply such as `2 cases of HPS-1407` can populate the preview. **Edit draft** also supports manually adding and removing confirmed items. |
 | [E001](https://harbor-point-o2c.vercel.app/emails/E001/) | Follow the case to its released order. The three SKUs total USD 672. The case shows the requested date, price source and allocation. |
 | [E005](https://harbor-point-o2c.vercel.app/emails/E005/) | Inspect three destinations together. Each proposal has its own status, products, address and order. |
 | [E025](https://harbor-point-o2c.vercel.app/emails/E025/) | As operator, inspect the buyer’s USD 30 and the ERP price of USD 34 for six cases. Submit the price exception. As approver, open **Price review**, record a reason and approve the current version. Release is a separate decision. |
 | [E008](https://harbor-point-o2c.vercel.app/emails/E008/) | Compare the requested date with incoming supply, then open **Customer mailbox**. The shortage notice is a simulated delivery. The operator can reject the proposal or enter evidence of a physical warehouse receipt before attempting release. |
 | [E015](https://harbor-point-o2c.vercel.app/emails/E015/) and [E016](https://harbor-point-o2c.vercel.app/emails/E016/) | Inspect the original and its resend from one case. Compare the distinct PO in [E038](https://harbor-point-o2c.vercel.app/emails/E038/). |
 
+These are shared fictional accounts. Only the simulated mailbox receives messages. Use a fresh local copy for practice. A waiting question can be closed with an operator note. Use **Awaiting reply** or **Reply received** to find outstanding conversations. The delivery and reply jobs run under the same worker as intake.
+
 The inbox accepts searches by email ID. **Audit** contains the operator and agent decisions. **Controls** shows parked jobs and switches for individual automated decisions. A change to a switch is attributed to the authenticated user.
 
 ![Live operator view of E005, with independent delivery proposals beside the buyer’s original email](docs/operator-case.png)
 
-The source handoff is a Git bundle. Clone it with `git clone harbor-point-o2c.bundle harbor-point-o2c`, then change into `harbor-point-o2c`.
+The source handoff includes a Git bundle. Clone it with `git clone harbor-point-o2c.bundle harbor-point-o2c`, then change into `harbor-point-o2c`.
 
 ## Run locally
 
@@ -80,11 +84,13 @@ uv run python -m evals.recorded --model openai/gpt-oss-20b --source-recording ev
 uv run python -m evals.reconcile --schema eval_local_review
 ```
 
+The original capture and both follow-up extraction captures are exercised in the test suite. To repeat a follow-up capture separately, use `evals/fixtures/clarification-extractions.json` or `evals/fixtures/verification-extractions.json` and a new schema and output filename. The [acceptance report](docs/results/clarification/README.md) includes before and after screenshots, results and limits. Existing installations should follow the [upgrade instructions](docs/deployment.md#upgrade-for-previous-orders-and-simulated-replies).
+
 ## Submission
 
 | Deliverable | Location |
 |---|---|
-| Product brief, two pages | [PDF](docs/product-brief.pdf) · [Markdown](docs/product-brief.md) |
+| Product brief, one page | [PDF](docs/product-brief.pdf) · [Markdown](docs/product-brief.md) |
 | Coding agent task breakdown and acceptance criteria | [Original coding-agent assignments and follow-ups (verbatim)](docs/task-breakdown.md) |
 | Implementation sequence and acceptance evidence | [Implementation plan in Indonesian](docs/rencana-implementasi.md) · [Integration and verification](docs/agent-tasks/integration.md) |
 | Architecture, applications, libraries and communication | [English](docs/architecture.en.md) · [Bahasa Indonesia](docs/architecture.id.md) |

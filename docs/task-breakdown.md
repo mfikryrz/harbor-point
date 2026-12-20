@@ -21,3 +21,20 @@ Implement an idempotent receipt for verified externally sourced stock (SKU, quan
 
 ## Reporting follow-up
 Build the evidence-only handoff report generator. Use the actual isolated replay result JSON in .artifacts/evals and the stable selected demo export; produce an English single-page Results & Agent Log (Markdown plus a measured one-page PDF) and a human-readable per-email matrix with expected outcome, actual action, state and deviations. Retain measured token counts, cost estimates and caveats; exclude provider secrets. Distinguish independent full live runs, short baselines, controlled simulations and policy-only replay. No invented counts or claims. Store the generator in ops/ and reports in docs/results/; the lead will rerun it after final model selection and add any deployment-specific limitations.
+
+## Operator review follow-up · original requests
+
+> sekarang kita bahas yang ini, order ini berarti mintanya untuk membuat order seperti biasa ya? tetapi sistem gagal untuk mencari order tsb?
+
+> Nah disamping kesalahan tersebut, aku melihat juga belum ada menu untuk bertanya secara spesifik kepada maria dari operator dikirimkan melalui email dan mendapat balasannya, apakah aku benar?
+
+> Aku melihat banyak sekali menu-menu yang masih banyak belum sesuai dan tidak expected. Aku minta kamu untuk mengatasi dua permasalahan tersebut ditambah kamu lakukan pengujian secara keseluruhan disesuaikan dengan brief assesment "AI Engineer Assessment - Agent-Native Order-to-Cash.pdf" agar tidak terjadi masalah ini lagi! Pastikan pengujian setelah itu perbaikan semuanya EXPECTED
+
+> Please implement the plan.
+
+Acceptance checks used for this follow-up
+
+- E036. Show the shipped alternatives and differences. Reprice without touching the old SO. Ask Maria, accept a simulated reply, review the proposed changes, apply, approve separately. Late, stale or duplicate replies must leave commitments alone.
+- Resolve zero-line drafts. Preserve the original buyer evidence when adding or removing an item. Check E010, E023, E024 and E026 explicitly. Exercise role restrictions and queue failure recovery.
+- Check every source and linked editor, order, mailbox, audit, pricing and control surface at desktop, tablet and phone widths. Exercise the decisions against real PostgreSQL transactions on isolated data. Reconcile stock and credit. Keep prior reviewer decisions intact.
+- Machine-readable checks live in [acceptance.json](../evals/acceptance.json), [acceptance.py](../evals/acceptance.py) and [goldens.json](../evals/goldens.json).

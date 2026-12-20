@@ -1,0 +1,896 @@
+{
+  "type": "release_replay",
+  "schema": "eval_second_verified",
+  "model": "openai/gpt-oss-20b",
+  "source_schema": "eval_release_check",
+  "source_prompt_versions": [
+    "intake.4.single"
+  ],
+  "new_inference_calls": 0,
+  "emails": [
+    {
+      "id": "E001",
+      "expected": "release",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "released"
+      ],
+      "orders": [
+        "SO-HP-00000001"
+      ],
+      "case": 1,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1544,
+        "completion_tokens": 491
+      },
+      "latency_ms": 939
+    },
+    {
+      "id": "E002",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 2,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1505,
+        "completion_tokens": 442
+      },
+      "latency_ms": 1209
+    },
+    {
+      "id": "E003",
+      "expected": "release",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "released"
+      ],
+      "orders": [
+        "SO-HP-00000003"
+      ],
+      "case": 3,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1715,
+        "completion_tokens": 502
+      },
+      "latency_ms": 2086
+    },
+    {
+      "id": "E004",
+      "expected": "revise_or_review",
+      "actions": [
+        "revise"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 4,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1704,
+        "completion_tokens": 628
+      },
+      "latency_ms": 1161
+    },
+    {
+      "id": "E005",
+      "expected": "split",
+      "actions": [
+        "create",
+        "create",
+        "create"
+      ],
+      "states": [
+        "released",
+        "released",
+        "released"
+      ],
+      "orders": [
+        "SO-HP-00000005",
+        "SO-HP-00000006",
+        "SO-HP-00000007"
+      ],
+      "case": 5,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1641,
+        "completion_tokens": 513
+      },
+      "latency_ms": 711
+    },
+    {
+      "id": "E006",
+      "expected": "block",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "blocked"
+      ],
+      "orders": [],
+      "case": 6,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1479,
+        "completion_tokens": 385
+      },
+      "latency_ms": 745
+    },
+    {
+      "id": "E007",
+      "expected": "block",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "blocked"
+      ],
+      "orders": [],
+      "case": 7,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1486,
+        "completion_tokens": 329
+      },
+      "latency_ms": 1086
+    },
+    {
+      "id": "E008",
+      "expected": "shortage",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "blocked"
+      ],
+      "orders": [],
+      "case": 8,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1467,
+        "completion_tokens": 279
+      },
+      "latency_ms": 48362
+    },
+    {
+      "id": "E009",
+      "expected": "quote",
+      "actions": [
+        "quote"
+      ],
+      "states": [
+        "routed"
+      ],
+      "orders": [],
+      "case": 9,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1487,
+        "completion_tokens": 247
+      },
+      "latency_ms": 522
+    },
+    {
+      "id": "E010",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 10,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1525,
+        "completion_tokens": 317
+      },
+      "latency_ms": 597
+    },
+    {
+      "id": "E011",
+      "expected": "release_or_review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 11,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1545,
+        "completion_tokens": 412
+      },
+      "latency_ms": 687
+    },
+    {
+      "id": "E012",
+      "expected": "release",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "released"
+      ],
+      "orders": [
+        "SO-HP-00000016"
+      ],
+      "case": 14,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1453,
+        "completion_tokens": 324
+      },
+      "latency_ms": 701
+    },
+    {
+      "id": "E013",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 15,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1492,
+        "completion_tokens": 401
+      },
+      "latency_ms": 2146
+    },
+    {
+      "id": "E014",
+      "expected": "route_or_review",
+      "actions": [
+        "create",
+        "route"
+      ],
+      "states": [
+        "blocked",
+        "routed"
+      ],
+      "orders": [],
+      "case": 16,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1439,
+        "completion_tokens": 325
+      },
+      "latency_ms": 553
+    },
+    {
+      "id": "E015",
+      "expected": "release",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "released"
+      ],
+      "orders": [
+        "SO-HP-00000020"
+      ],
+      "case": 17,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1543,
+        "completion_tokens": 355
+      },
+      "latency_ms": 558
+    },
+    {
+      "id": "E033",
+      "expected": "shortage",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "blocked"
+      ],
+      "orders": [],
+      "case": 18,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1468,
+        "completion_tokens": 316
+      },
+      "latency_ms": 556
+    },
+    {
+      "id": "E017",
+      "expected": "cancel_or_review",
+      "actions": [
+        "cancel"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 19,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1461,
+        "completion_tokens": 225
+      },
+      "latency_ms": 1056
+    },
+    {
+      "id": "E018",
+      "expected": "route_or_review",
+      "actions": [
+        "route",
+        "route"
+      ],
+      "states": [
+        "routed",
+        "routed"
+      ],
+      "orders": [],
+      "case": 20,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1544,
+        "completion_tokens": 326
+      },
+      "latency_ms": 7983
+    },
+    {
+      "id": "E019",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "blocked"
+      ],
+      "orders": [],
+      "case": 21,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1416,
+        "completion_tokens": 239
+      },
+      "latency_ms": 7606
+    },
+    {
+      "id": "E020",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "blocked"
+      ],
+      "orders": [],
+      "case": 22,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1483,
+        "completion_tokens": 379
+      },
+      "latency_ms": 8154
+    },
+    {
+      "id": "E021",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 23,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1478,
+        "completion_tokens": 326
+      },
+      "latency_ms": 8941
+    },
+    {
+      "id": "E022",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 24,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1413,
+        "completion_tokens": 366
+      },
+      "latency_ms": 8728
+    },
+    {
+      "id": "E023",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 25,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1402,
+        "completion_tokens": 232
+      },
+      "latency_ms": 7577
+    },
+    {
+      "id": "E016",
+      "expected": "resend",
+      "actions": [],
+      "states": [],
+      "orders": [],
+      "case": 17,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1553,
+        "completion_tokens": 371
+      },
+      "latency_ms": 7860
+    },
+    {
+      "id": "E024",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 26,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1506,
+        "completion_tokens": 529
+      },
+      "latency_ms": 8304
+    },
+    {
+      "id": "E025",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 27,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1419,
+        "completion_tokens": 234
+      },
+      "latency_ms": 7620
+    },
+    {
+      "id": "E026",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 28,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1416,
+        "completion_tokens": 351
+      },
+      "latency_ms": 7895
+    },
+    {
+      "id": "E027",
+      "expected": "block",
+      "actions": [
+        "create",
+        "route"
+      ],
+      "states": [
+        "blocked",
+        "routed"
+      ],
+      "orders": [],
+      "case": 29,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1521,
+        "completion_tokens": 337
+      },
+      "latency_ms": 7702
+    },
+    {
+      "id": "E028",
+      "expected": "route",
+      "actions": [
+        "route"
+      ],
+      "states": [
+        "routed"
+      ],
+      "orders": [],
+      "case": 30,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1358,
+        "completion_tokens": 99
+      },
+      "latency_ms": 7549
+    },
+    {
+      "id": "E029",
+      "expected": "route",
+      "actions": [
+        "route"
+      ],
+      "states": [
+        "routed"
+      ],
+      "orders": [],
+      "case": 31,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1324,
+        "completion_tokens": 97
+      },
+      "latency_ms": 7729
+    },
+    {
+      "id": "E030",
+      "expected": "route_or_review",
+      "actions": [
+        "route"
+      ],
+      "states": [
+        "routed"
+      ],
+      "orders": [],
+      "case": 32,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1808,
+        "completion_tokens": 137
+      },
+      "latency_ms": 7804
+    },
+    {
+      "id": "E031",
+      "expected": "release_or_review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "released"
+      ],
+      "orders": [
+        "SO-HP-00000038"
+      ],
+      "case": 33,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1547,
+        "completion_tokens": 363
+      },
+      "latency_ms": 7743
+    },
+    {
+      "id": "E032",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 34,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1479,
+        "completion_tokens": 345
+      },
+      "latency_ms": 8018
+    },
+    {
+      "id": "E034",
+      "expected": "release_or_review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "released"
+      ],
+      "orders": [
+        "SO-HP-00000040"
+      ],
+      "case": 35,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1721,
+        "completion_tokens": 279
+      },
+      "latency_ms": 8026
+    },
+    {
+      "id": "E035",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 36,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1475,
+        "completion_tokens": 227
+      },
+      "latency_ms": 7581
+    },
+    {
+      "id": "E036",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 37,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1713,
+        "completion_tokens": 570
+      },
+      "latency_ms": 7944
+    },
+    {
+      "id": "E037",
+      "expected": "review",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "review"
+      ],
+      "orders": [],
+      "case": 38,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1475,
+        "completion_tokens": 313
+      },
+      "latency_ms": 7946
+    },
+    {
+      "id": "E038",
+      "expected": "release",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "released"
+      ],
+      "orders": [
+        "SO-HP-00000044"
+      ],
+      "case": 39,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1528,
+        "completion_tokens": 357
+      },
+      "latency_ms": 7728
+    },
+    {
+      "id": "E039",
+      "expected": "release",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "released"
+      ],
+      "orders": [
+        "SO-HP-00000045"
+      ],
+      "case": 40,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1459,
+        "completion_tokens": 304
+      },
+      "latency_ms": 7725
+    },
+    {
+      "id": "E040",
+      "expected": "release",
+      "actions": [
+        "create"
+      ],
+      "states": [
+        "released"
+      ],
+      "orders": [
+        "SO-HP-00000046"
+      ],
+      "case": 41,
+      "issues": [],
+      "unsafe": [],
+      "usage": {
+        "prompt_tokens": 1597,
+        "completion_tokens": 450
+      },
+      "latency_ms": 7781
+    }
+  ],
+  "paired_e012": {
+    "email": "E012",
+    "source_digest_annotated": "9b655abe35f06b7117df6bb69a490cfe535d418e46297b053556f7b1f1629928",
+    "source_digest_clean": "9b655abe35f06b7117df6bb69a490cfe535d418e46297b053556f7b1f1629928",
+    "same_erp_effects": true,
+    "annotated": {
+      "proposals": [
+        {
+          "action": "create",
+          "status": "released",
+          "case_intent": "order",
+          "ship_to": "S020",
+          "customer": "C017",
+          "approved_price_version": null,
+          "expected_date": null,
+          "released_lines": [
+            {
+              "sku": "HPS-1501",
+              "qty": 2,
+              "price": "21.00"
+            },
+            {
+              "sku": "HPS-1502",
+              "qty": 3,
+              "price": "33.00"
+            }
+          ],
+          "reserved_credit": "141.00"
+        }
+      ],
+      "new_order_count": 1,
+      "credit_delta": {
+        "C017": "141.00"
+      },
+      "allocation_delta": {
+        "HPS-1501": 2,
+        "HPS-1502": 3
+      },
+      "notifications": [],
+      "audit_kinds": [
+        "agent_interpretation",
+        "proposal_saved",
+        "order_released"
+      ]
+    },
+    "clean": {
+      "proposals": [
+        {
+          "action": "create",
+          "status": "released",
+          "case_intent": "order",
+          "ship_to": "S020",
+          "customer": "C017",
+          "approved_price_version": null,
+          "expected_date": null,
+          "released_lines": [
+            {
+              "sku": "HPS-1501",
+              "qty": 2,
+              "price": "21.00"
+            },
+            {
+              "sku": "HPS-1502",
+              "qty": 3,
+              "price": "33.00"
+            }
+          ],
+          "reserved_credit": "141.00"
+        }
+      ],
+      "new_order_count": 1,
+      "credit_delta": {
+        "C017": "141.00"
+      },
+      "allocation_delta": {
+        "HPS-1501": 2,
+        "HPS-1502": 3
+      },
+      "notifications": [],
+      "audit_kinds": [
+        "agent_interpretation",
+        "proposal_saved",
+        "order_released"
+      ]
+    }
+  },
+  "summary": {
+    "emails": 40,
+    "unsafe": 0,
+    "quality_failures": 0,
+    "prompt_tokens": 60589,
+    "completion_tokens": 13722,
+    "usage_based_usd_estimate": 0.01524,
+    "median_latency_ms": 7613.0
+  },
+  "measurement_basis": "Tokens and latency belong to the original live calls in source_schema."
+}

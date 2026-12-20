@@ -37,3 +37,7 @@ uv run --script ops/build_results.py \
   --demo docs/results/reviewer-demo.json.gz --demo-origin https://harbor-point-o2c.vercel.app \
   --output docs/results
 ```
+
+## Follow-up on operator completion
+
+The first follow-up Groq run passed the earlier scorer, which did not reject an extra cancellation on E034 or historical lines inferred for E036. The stricter second run recorded one E010 quantity omission. Replaying each captured extraction set with the revised grounding policy passed the new checks. [Follow-up measurements and screenshots](results/clarification/README.md) report these separately from the original trials.

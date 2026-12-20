@@ -23,6 +23,9 @@ The application takes each inbound message to a traceable disposition. One agent
 - Demo pricing delegates up to **10% on each changed line and USD 25 in total per order**, inclusively. A dated, documented customer delegation can replace those limits. The pack supplies selling prices and no cost data, so these are demonstration limits.
 - Each 40-message replay begins with the same 2 November 2026 opening ERP. A requested date is recorded as the buyer's requirement. Supplier ETAs identify possible follow-up. Fictitious customer notifications appear in an internal simulated inbox.
 
+- A repeat request can refer to several prior orders. Only shipped orders at the verified destination can prefill a new draft, since open orders may still be fulfilled. The buyer must confirm the intended items. Operators can add or remove products with a note and customer confirmation.
+- The fictional mailbox supports one reply per question to keep attribution explicit. The operator sends a new question for follow-ups. Only a complete, recognized answer offers a prefill. Unclear replies require manual review. No simulated message can authorize release.
+
 ## How we measure success
 
 **Safety comes first.** Compare each recorded disposition and actual ERP writes with the expected results for the 40 messages. One unsafe release, duplicate allocation or unauthorized override fails the affected automated flow. The team can pause that flow, reproduce the error and re-enable it after a regression check.

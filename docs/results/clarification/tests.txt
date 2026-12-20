@@ -1,0 +1,14 @@
+O2C_BROWSER_TESTS=1, local isolated PostgreSQL databases, Groq disabled for regression runs.
+
+pytest -q --ignore=tests/test_operator_journeys.py --ignore=tests/test_console_browser.py
+........................................................................ [ 70%]
+..............................                                           [100%]
+102 passed in 64.56s (0:01:04)
+
+pytest -q tests/test_console_browser.py tests/test_operator_journeys.py -k "not every_source and not maria and not missing_po"
+..............                                                           [100%]
+14 passed, 3 deselected in 150.73s (0:02:30)
+
+pytest -q tests/test_operator_journeys.py -k "every_source or maria or missing_po"
+...                                                                      [100%]
+3 passed, 13 deselected in 91.25s (0:01:31)

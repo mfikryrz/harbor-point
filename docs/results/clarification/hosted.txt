@@ -1,0 +1,5 @@
+operator 47 paths passed at (1280, 768, 390, 360, 320)
+operator 45 paths passed at (1280, 768, 390, 360, 320)
+approver 10 paths passed at (1280, 768, 390, 360, 320)
+approver 8 paths passed at (1280, 768, 390, 360, 320)
+Managed worker roundtrip passed.

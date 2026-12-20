@@ -1,0 +1,40 @@
+{
+  "processed_emails": 40,
+  "orders_including_opening_snapshot": 21,
+  "inventory_rows_checked": 30,
+  "inventory_mismatches": [],
+  "customer_balances_checked": 20,
+  "credit_reservation_mismatches": [],
+  "service_routes": {
+    "E014": [
+      "onboarding"
+    ],
+    "E018": [
+      "billing",
+      "return"
+    ],
+    "E027": [
+      "complaint"
+    ],
+    "E028": [
+      "automatic_reply"
+    ],
+    "E029": [
+      "spam"
+    ],
+    "E030": [
+      "billing"
+    ]
+  },
+  "missing_service_routes": {},
+  "simulated_notifications": [
+    {
+      "email": "E008",
+      "state": "delivered_simulated"
+    },
+    {
+      "email": "E033",
+      "state": "delivered_simulated"
+    }
+  ]
+}
