@@ -80,5 +80,14 @@ class DraftLineForm(forms.Form):
             self.fields["quantity"].validators.append(MinValueValidator(1))
             self.fields["quantity"].widget.attrs["min"] = 1
 
+    def clean(self):
+        values = super().clean()
+        if values.get("resolve_issues"):
+            if not values.get("product") and "product" not in self.errors:
+                self.add_error("product", "Select a SKU before resolving this line.")
+            if values.get("quantity") is None and "quantity" not in self.errors:
+                self.add_error("quantity", "Enter the confirmed quantity in ERP selling units.")
+        return values
+
 
 DraftLines = forms.formset_factory(DraftLineForm, extra=0)

@@ -9,20 +9,23 @@ from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
-from django.http import Http404, HttpResponseBadRequest
+from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from o2c.erp.models import Address, SalesOrder
+from o2c.erp.models import Address, Customer, Product, SalesOrder
 from o2c.jobs.models import ControlEvent, FlowControl, Job
 from o2c.jobs.services import retry_parked, set_flow
 from o2c.workflow import services
-from o2c.workflow.models import AuditEvent, Case, Email, Notification, Proposal
-from o2c.workflow.pricing import price_bounds
+from o2c.workflow.commands import source_accounts
+from o2c.workflow.models import AuditEvent, Case, Email, Notification, Proposal, ProposalLine
+from o2c.workflow.pricing import price_bounds, reference_price
 
 from .forms import DraftForm, DraftLines
 from .interpretations import attach_interpretations
+from .presentation import attach_case_titles, describe_line
 
 OPEN = ("draft", "review", "price_review", "blocked")
 REVIEW = ("review", "draft", "price_review")
@@ -124,6 +127,8 @@ def inbox(request):
     pending_jobs = dict(Job.objects.filter(kind="email", source__in=pending_ids).values_list("source", "state"))
     for email in entries.object_list:
         proposals = list(email.case.proposals.all()) if email.case_id else []
+        if email.case_id:
+            attach_case_titles([email.case], proposals)
         email.summary = case_summary(proposals) if email.case_id else {"state": pending_jobs.get(email.pk, "pending"), "total": 0}
         email.account_name = next((p.customer.name for p in proposals if p.customer_id), email.sender_name or email.sender)
     stats = Proposal.objects.aggregate(
@@ -159,7 +164,10 @@ def prepare_proposal(proposal):
     amounts = []
     discounts = []
     percentages = []
-    for line in lines:
+    # Intake stores source evidence in the same order as proposal lines.
+    evidence = proposal.evidence.get("lines") or []
+    for index, line in enumerate(lines):
+        describe_line(line, evidence[index] if index < len(evidence) else {})
         price = line.requested_price if line.requested_price is not None else line.unit_price
         line.extended = line.quantity * price if line.quantity is not None and price is not None else None
         if line.extended is not None:
@@ -182,7 +190,8 @@ def prepare_proposal(proposal):
     proposal.editable = proposal.status in OPEN
     proposal.can_release = (
         proposal.editable and proposal.action in ORDER_ACTIONS and proposal.status != "price_review"
-        and not proposal.reasons and not any(line.issues for line in lines)
+        and not proposal.reasons
+        and not any(line.issues or not line.product_id or line.quantity is None for line in lines)
         and (not proposal.has_prices or proposal.price_approved_version == proposal.version)
     )
     proposal.can_reverse = proposal.status == "released" and proposal.action == "revise"
@@ -191,6 +200,7 @@ def prepare_proposal(proposal):
 
 def case_context(case, *, error=""):
     proposals = [prepare_proposal(p) for p in load_proposals().filter(case=case).order_by("pk")]
+    attach_case_titles([case], proposals)
     notices = list(case.notifications.order_by("-created_at"))
     shortage_ids = {notice.proposal_id for notice in notices if notice.dedupe_key.startswith("shortage:")}
     for proposal in proposals:
@@ -221,6 +231,7 @@ def order_detail(request, so_number):
     for line in lines:
         line.extended = line.qty_ordered * line.unit_price
     related = Proposal.objects.select_related("case").filter(Q(order=order) | Q(target_order=order)).order_by("-updated_at")
+    attach_case_titles(p.case for p in related)
     return render_page(request, "order", {
         "order": order, "lines": lines, "related": related,
         "total": sum((line.extended for line in lines), Decimal("0")),
@@ -292,6 +303,33 @@ def command(request, pk, command):
 
 
 @operator_page
+@require_GET
+@never_cache
+def draft_reference(request, pk):
+    """Price an unsaved selection using the same business date and rules as a draft save."""
+    proposal = get_object_or_404(Proposal, pk=pk, status__in=OPEN)
+    customer_id = request.GET.get("customer")
+    if not customer_id or not request.GET.get("sku"):
+        return JsonResponse({"error": "Select a customer and a product."}, status=400)
+    if customer_id != proposal.customer_id:
+        accounts = source_accounts(proposal)
+        if accounts and customer_id not in accounts:
+            return JsonResponse({"error": "Select a customer registered to this sender."}, status=422)
+        proposal.customer = get_object_or_404(Customer, pk=customer_id)
+    if proposal.action == "revise":
+        target = request.GET.get("target_order", proposal.target_order_id)
+        proposal.target_order = None
+        if target:
+            proposal.target_order = get_object_or_404(SalesOrder, pk=target, customer_id=customer_id)
+    product = get_object_or_404(Product, pk=request.GET.get("sku"))
+    try:
+        price = reference_price(proposal, ProposalLine(product=product))
+    except services.LedgerError as exc:
+        return JsonResponse({"error": str(exc)}, status=422)
+    return JsonResponse({"price": price, "unit": product.sell_uom})
+
+
+@operator_page
 @require_http_methods(["GET", "POST"])
 def edit(request, pk):
     proposal = prepare_proposal(get_object_or_404(load_proposals(), pk=pk))
@@ -355,6 +393,7 @@ def edit(request, pk):
                     else:
                         messages.success(request, "Draft saved. Review the updated proposal before release.")
                         return redirect("console:case", pk=proposal.case_id)
+    attach_case_titles([proposal.case])
     return render_page(request, "edit", {
         "proposal": proposal, "form": form, "formset": formset, "line_rows": list(zip(current, formset.forms)),
         "address_customers": dict(Address.objects.values_list("pk", "customer_id")),
@@ -386,7 +425,9 @@ def pricing(request):
         Q(status="price_review") | Q(status__in=("draft", "review"), lines__requested_price__isnull=False)
     ).distinct().order_by("-updated_at", "-pk")
     prices = [p for p in (prepare_proposal(item) for item in active) if p.has_prices or p.status == "price_review"]
-    return render_page(request, "pricing", {"entries": page(request, prices)})
+    entries = page(request, prices)
+    attach_case_titles(p.case for p in entries.object_list)
+    return render_page(request, "pricing", {"entries": entries})
 
 
 @operator_page
@@ -409,10 +450,15 @@ def activity(request):
     events = AuditEvent.objects.select_related("case", "proposal").order_by("-created_at", "-pk")
     q = request.GET.get("q", "").strip()[:160]
     if q:
-        events = events.filter(Q(kind__icontains=q) | Q(actor__icontains=q) | Q(case__title__icontains=q))
+        event_key = "_".join(q.split())
+        events = events.filter(
+            Q(kind__icontains=event_key) | Q(kind__icontains=q)
+            | Q(actor__icontains=q) | Q(case__title__icontains=q)
+        )
     if request.GET.get("reported") == "1":
         events = events.filter(kind="decision_reported")
     entries = page(request, events, 30)
+    attach_case_titles(event.case for event in entries.object_list)
     attach_interpretations(entries.object_list)
     return render_page(request, "activity", {"entries": entries, "q": q, "reported": request.GET.get("reported") == "1"})
 

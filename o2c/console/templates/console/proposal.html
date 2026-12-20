@@ -17,10 +17,25 @@
   {% if proposal.display_lines %}
   <div class="table-scroll"><table class="lines"><thead><tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col" class="numeric">ERP price</th><th scope="col" class="numeric">Proposed</th></tr></thead>
   <tbody>{% for line in proposal.display_lines %}<tr>
-    <td><strong>{{ line.product.name|default:line.description|default:"Unresolved product" }}</strong><small class="mono">{{ line.product_id|default:"SKU unresolved" }}</small>{% for issue in line.issues %}<small class="issue-text">{{ issue }}</small>{% endfor %}</td>
-    <td>{{ line.quantity|default_if_none:"—" }} <small class="inline">{{ line.product.sell_uom }}</small></td>
-    <td class="numeric">{{ line.unit_price|usd }}</td>
-    <td class="numeric">{{ line.requested_price|usd }}</td>
+    <td>
+      {% if line.product_id %}
+        <strong>{{ line.product.name }}</strong><small class="mono">{{ line.product_id }}</small>
+      {% else %}
+        <strong>{% firstof line.requested_item line.description "Unresolved product" %}</strong>
+        {% if line.suggestion %}<small>Suggested SKU · {{ line.suggestion.sku }} · {{ line.suggestion.name }}</small>
+        {% else %}<small>SKU unconfirmed</small>{% endif %}
+      {% endif %}
+      {% for issue in line.review_notes %}<small class="issue-text">{{ issue }}</small>{% endfor %}
+    </td>
+    <td data-label="Qty">
+      {% if line.unconfirmed_unit %}
+        <strong>{{ line.requested_quantity|floatformat:"-4" }} requested</strong><small class="issue-text">Unit unconfirmed</small>
+      {% elif line.quantity != None %}
+        {{ line.quantity }}{% if line.product_id %} <small class="inline">{{ line.product.sell_uom }}</small>{% elif line.source_unit == "case" %} case{{ line.quantity|pluralize }}{% elif line.source_unit and line.source_unit != "unspecified" %} {{ line.source_unit }}{% endif %}
+      {% else %}Pending{% endif %}
+    </td>
+    <td class="numeric" data-label="ERP price">{{ line.unit_price|usd }}{% if line.unconfirmed_unit and line.unit_price != None %}<small>per {% if line.product.sell_uom == "CS" %}case{% else %}{{ line.product.sell_uom }}{% endif %}</small>{% endif %}</td>
+    <td class="numeric" data-label="Proposed">{{ line.requested_price|usd }}</td>
   </tr>{% endfor %}</tbody>
   <tfoot><tr><th scope="row" colspan="3">{% if proposal.action == 'revise' %}Proposed lines total{% else %}Proposal total{% endif %}</th><td class="numeric">{{ proposal.display_total|usd }}</td></tr></tfoot>
   </table></div>{% endif %}

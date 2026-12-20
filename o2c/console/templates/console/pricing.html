@@ -7,7 +7,7 @@
   {% if entries %}
   <div class="table-scroll"><table><thead><tr><th scope="col">Proposal</th><th scope="col">Customer</th><th scope="col">ERP / proposed price</th><th scope="col">Status</th></tr></thead>
   <tbody>{% for proposal in entries %}<tr>
-    <td><a class="row-link" href="{% url 'console:case' proposal.case_id %}#proposal-{{ proposal.pk }}">{{ proposal.case.title }}</a><small>Proposal #{{ proposal.pk }} · v{{ proposal.version }}</small></td>
+    <td><a class="row-link" href="{% url 'console:case' proposal.case_id %}#proposal-{{ proposal.pk }}">{{ proposal.case.display_title }}</a><small>Proposal #{{ proposal.pk }} · v{{ proposal.version }}</small></td>
     <td>{{ proposal.customer.name|default:"Unverified" }}</td>
     <td>{% for line in proposal.display_lines %}{% if line.requested_price != None %}<div>{{ line.unit_price|usd }} → <strong>{{ line.requested_price|usd }}</strong><small class="mono">{{ line.product_id|default:line.description }}</small></div>{% endif %}{% endfor %}</td>
     <td><span class="badge {{ proposal.status }}">{{ proposal.status|readable }}</span></td>

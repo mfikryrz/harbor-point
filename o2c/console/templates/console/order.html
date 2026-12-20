@@ -12,6 +12,6 @@
   </table></div>
 </section>
 <section class="panel padded control-section"><h2>Associated proposals</h2><ul class="plain-list">
-  {% for proposal in related %}<li><a href="{% url 'console:case' proposal.case_id %}#proposal-{{ proposal.pk }}">{{ proposal.case.title }}</a> · {{ proposal.action|readable }} <span class="badge {{ proposal.status }}">{{ proposal.status|readable }}</span></li>{% empty %}<li>No proposals linked to this ERP order.</li>{% endfor %}
+  {% for proposal in related %}<li><a href="{% url 'console:case' proposal.case_id %}#proposal-{{ proposal.pk }}">{{ proposal.case.display_title }}</a> · {{ proposal.action|readable }} <span class="badge {{ proposal.status }}">{{ proposal.status|readable }}</span></li>{% empty %}<li>No proposals linked to this ERP order.</li>{% endfor %}
 </ul></section>
 {% endblock %}

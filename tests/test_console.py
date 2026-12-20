@@ -98,6 +98,35 @@ def test_case_links_locations_and_counts(client, accounts, seeded):
     assert client.get("/emails/E016/").url == reverse("console:case", args=[p.case_id])
 
 
+def test_reference_preview_uses_customer_contract_and_checks_access(client, accounts, seeded):
+    p = open_request("E014", None, None)
+    url = reverse("console:draft_reference", args=[p.pk])
+    selection = {"customer": "C001", "sku": "HPS-1401"}
+    assert client.get(url, selection).status_code == 302
+    client.force_login(accounts[0])
+    assert client.post(url, selection).status_code == 405
+    result = client.get(url, selection)
+    assert result.json() == {"price": "59.00", "unit": "CS"}
+    assert "no-store" in result["Cache-Control"]
+    assert client.get(url, {**selection, "customer": "C017"}).json()["price"] == "64.00"
+    assert client.get(url, {**selection, "sku": "UNKNOWN"}).status_code == 404
+    p.refresh_from_db()
+    assert p.customer_id is None and p.version == 1 and not p.events.exists()
+
+
+def test_reference_preview_respects_the_selected_revision_and_sender(client, accounts, seeded):
+    client.force_login(accounts[1])
+    p = open_request("E004", "C003", "S003", action="revise")
+    original = SalesOrder.objects.get(pk="SO-24051")
+    original.lines.filter(product_id="HPS-1103").update(unit_price="62.50")
+    url = reverse("console:draft_reference", args=[p.pk])
+    selection = {"customer": "C003", "sku": "HPS-1103", "target_order": original.pk}
+    assert client.get(url, selection).json()["price"] == "62.50"
+    assert client.get(url, {**selection, "target_order": ""}).json()["price"] == "66.00"
+    assert client.get(url, {**selection, "customer": "C001"}).status_code == 422
+    assert client.get(url, {**selection, "target_order": "SO-24055"}).status_code == 404
+
+
 def test_edit_price_approval_and_concurrent_view(client, accounts, seeded):
     operator, approver = accounts
     client.force_login(operator)

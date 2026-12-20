@@ -1,9 +1,9 @@
 {% extends "console/base.html" %}{% load console_format %}
 {% block title %}Edit proposal #{{ proposal.pk }}{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'console:case' proposal.case_id %}">← {{ proposal.case.title }}</a>
+<a class="back" href="{% url 'console:case' proposal.case_id %}">← {{ proposal.case.display_title }}</a>
 <header class="hero"><div><div class="eyebrow">Proposal #{{ proposal.pk }} · v{{ proposal.version }}</div><h1>Edit draft</h1><p>Save your changes, then review the updated proposal before approval.</p></div><span class="badge {{ proposal.status }}">{{ proposal.status|readable }}</span></header>
-<form method="post" class="draft-form" data-draft data-customer="{{ proposal.customer_id|default_if_none:'' }}">
+<form method="post" class="draft-form" data-draft data-reference-url="{% url 'console:draft_reference' proposal.pk %}">
   {% csrf_token %}{{ form.version }}{{ form.version.errors }}{{ form.non_field_errors }}{{ formset.management_form }}{{ formset.non_form_errors }}
   <section class="panel padded stack-sm">
     <h2>Order details</h2>
@@ -18,19 +18,26 @@
   <section class="panel padded stack-sm">
     <h2>Order lines</h2>
     {% for line, fields in line_rows %}
-    <fieldset class="line-edit" data-line data-product="{{ line.product_id|default_if_none:'' }}" data-price="{{ line.unit_price|default_if_none:'' }}">
-      <legend>{% firstof line.description line.product.name "Unresolved item" %}</legend>
+    <fieldset class="line-edit" data-line data-price="{% if not form.is_bound and proposal.customer_id and line.product_id %}{{ line.unit_price|default_if_none:'' }}{% endif %}">
+      <legend>Line {{ forloop.counter }}{% if line.buyer_text %} · {{ line.buyer_text }}{% elif line.description %} · {{ line.description }}{% endif %}</legend>
       {{ fields.line_id }}{{ fields.line_id.errors }}{{ fields.non_field_errors }}
       <div class="form-grid edit-fields">
         <div>{{ fields.product.label_tag }}{{ fields.product }}{{ fields.product.errors }}</div>
         <div>{{ fields.quantity.label_tag }}{{ fields.quantity }}{{ fields.quantity.errors }}</div>
         <div>{{ fields.requested_price.label_tag }}{{ fields.requested_price }}{{ fields.requested_price.errors }}</div>
       </div>
-      <div class="price-meta"><span>ERP reference <strong>{{ line.unit_price|usd }}{% if line.product %}/{{ line.product.sell_uom }}{% endif %}</strong></span><span>Line total <strong data-line-total>{{ line.extended|usd }}</strong></span></div>
-      {% if line.issues %}<div class="issue-box"><ul>{% for issue in line.issues %}<li>{{ issue }}</li>{% endfor %}</ul><label class="check">{{ fields.resolve_issues }} {{ fields.resolve_issues.label }}</label></div>{% endif %}
+      <div class="price-meta">
+        <span>ERP reference <strong data-reference aria-live="polite">{% if not form.is_bound and proposal.customer_id and line.product_id and line.unit_price != None %}{{ line.unit_price|usd }}/{{ line.product.sell_uom }}{% else %}Pending{% endif %}</strong></span>
+        <span>Line total <strong data-line-total>{% if form.is_bound %}Pending{% else %}{{ line.extended|usd }}{% endif %}</strong></span>
+      </div>
+      {% if line.issues %}<div class="issue-box">
+        {% if line.suggestion %}<strong>Suggested SKU</strong> · {{ line.suggestion.sku }} · {{ line.suggestion.name }}{% endif %}
+        <ul>{% for issue in line.review_notes %}<li>{{ issue }}</li>{% endfor %}</ul>
+        <label class="check">{{ fields.resolve_issues }} {{ fields.resolve_issues.label }}</label>
+      </div>{% endif %}
     </fieldset>
     {% empty %}<p class="muted">This proposal has no product lines.</p>{% endfor %}
-    <div class="calc-total"><span>Proposed lines total</span><strong data-grand-total aria-live="polite">{{ proposal.display_total|usd }}</strong></div>
+    <div class="calc-total"><span>Proposed lines total</span><strong data-grand-total aria-live="polite">{% if form.is_bound %}Pending{% else %}{{ proposal.display_total|usd }}{% endif %}</strong></div>
   </section>
   <section class="panel padded stack-sm">
     <h2>Verification</h2>

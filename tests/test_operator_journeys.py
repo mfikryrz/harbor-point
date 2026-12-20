@@ -88,6 +88,8 @@ def test_review_to_release_survives_stale_second_tab(desk):
         check.check()
     button(page, "Save draft").click()
     expect(page.locator(".errorlist").first).to_be_visible()
+    expect(page.locator("fieldset").nth(1).locator("[data-reference]")).to_have_text("$52.00/CS")
+    expect(page.locator("[data-grand-total]")).to_have_text("$269.00")
     page.get_by_label("The customer confirmed", exact=False).check()
     page.get_by_label("Verification note").fill("Fixture buyer confirmed five cases of #8 bags and two cases of dinner napkins.")
     button(page, "Save draft").click()
@@ -286,34 +288,109 @@ def test_login_validation_skip_link_and_filters(desk):
     expect(page.locator(".login-form")).to_be_visible()
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="UX-01: reference still belongs to previous SKU")
 def test_edit_replaces_obsolete_price_reference(desk):
     page, origin = desk
     login(page, origin)
     page.goto(origin + "/emails/E037/")
     open_edit(page)
     row = page.locator("fieldset").first
-    previous = row.locator(".price-meta strong").first.inner_text()
-    row.get_by_label("Product").select_option("HPS-1407")
-    assert previous != row.locator(".price-meta strong").first.inner_text()
+    price = row.locator("[data-reference]")
+    total = row.locator("[data-line-total]")
+    product = row.get_by_label("Product")
+    expect(price).to_have_text("$33.00/CS")
+    row.get_by_label("Quantity").fill("2")
+    expect(total).to_have_text("$66.00")
+    product.select_option("HPS-1407")
+    expect(price).to_have_text("$52.00/CS")
+    expect(total).to_have_text("$104.00")
+    product.select_option("HPS-1409")
+    expect(price).to_have_text("$39.00/EA")
+    expect(total).to_have_text("$78.00")
+    page.locator("#id_customer").select_option("")
+    expect(price).to_have_text("Select a customer")
+    expect(total).to_have_text("Pending")
+    page.locator("#id_customer").select_option("C017")
+    expect(price).to_have_text("$39.00/EA")
+    product.select_option("")
+    expect(price).to_have_text("Select a product")
+    expect(total).to_have_text("Pending")
+    page.route("**/reference-price/?*", lambda route: route.abort())
+    product.select_option("HPS-1407")
+    expect(price).to_contain_text("Price unavailable")
+    expect(total).to_have_text("Pending")
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="UX-02: search only matches the internal event key")
+def test_edit_reprices_customer_contract_and_preserves_proposed_price(desk):
+    page, origin = desk
+    login(page, origin)
+    page.goto(origin + "/emails/E014/")
+    open_edit(page)
+    row = page.locator("fieldset").first
+    row.get_by_label("Product").select_option("HPS-1401")
+    price = row.locator("[data-reference]")
+    expect(price).to_have_text("Select a customer")
+    page.locator("#id_customer").select_option("C001")
+    expect(price).to_have_text("$59.00/CS")
+    expect(row.locator("[data-line-total]")).to_have_text("$295.00")
+    row.get_by_label("Proposed unit price").fill("53")
+    page.locator("#id_customer").select_option("C017")
+    expect(price).to_have_text("$64.00/CS")
+    expect(row.locator("[data-line-total]")).to_have_text("$265.00")
+    row.get_by_label("Proposed unit price").clear()
+    expect(row.locator("[data-line-total]")).to_have_text("$320.00")
+
+
 def test_search_audit_by_displayed_event_name(desk):
     page, origin = desk
     login(page, origin)
     page.get_by_role("link", name="Audit", exact=True).click()
-    for query in ("order_released", "Order released"):
+    matches = []
+    for query in ("order_released", "Order released", "  ORDER   Released  "):
         page.get_by_label("Search audit trail").fill(query)
         button(page, "Filter").click()
         expect(page.locator(".event-line strong").first).to_have_text("Order released")
+        matches.append(page.locator(".release-record .id-link").all_text_contents())
+    assert len(matches[0]) == 12
+    assert matches[0] == matches[1] == matches[2]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="UX-03: proposal grid exceeds the mobile viewport")
 def test_order_case_fits_phone_width(desk):
     page, origin = desk
     page.set_viewport_size({"width": 360, "height": 800})
     login(page, origin)
-    page.goto(origin + "/emails/E003/")
-    expect(page.locator(".proposal")).to_be_visible()
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    for number in range(1, 41):
+        page.goto(origin + f"/emails/E{number:03d}/")
+        expect(page.locator(".case-hero")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), page.url
+        assert page.locator(".proposal-head .badge").evaluate_all(
+            "badges => badges.every(b => b.getBoundingClientRect().right <= innerWidth)"
+        ), page.url
+
+
+def test_case_title_and_unverified_units_use_buyer_evidence(desk):
+    page, origin = desk
+    login(page, origin)
+    page.locator("#search").fill("E037")
+    button(page, "Filter").click()
+    title = "Maple Leaf Bakery — Kraft bags #8 and napkins"
+    page.get_by_role("link", name=title).click()
+    expect(page.locator("h1")).to_have_text(title)
+    expect(page.locator("#source-E037 h3")).to_have_text("more")
+    bags, napkins = page.locator(".lines tbody tr").all()
+    expect(bags).to_contain_text("5 requested")
+    expect(bags).to_contain_text("Unit unconfirmed")
+    expect(bags).to_contain_text("Each case of HPS-1502 contains 500 bags.")
+    expect(bags).to_contain_text("per case")
+    expect(napkins).to_contain_text("Suggested SKU · HPS-1407")
+    expect(napkins).to_contain_text("2 cases")
+    expect(button(page, "Approve and release")).to_have_count(0)
+    open_edit(page)
+    expect(page.locator("fieldset").first.get_by_label("Quantity")).to_have_value("")
+    expect(page.locator("fieldset").last.get_by_label("Product")).to_have_value("")
+    for box in page.get_by_label("I verified and resolved the issues on this line.").all():
+        box.check()
+    page.get_by_label("Verification note").fill("Simulated incomplete review")
+    button(page, "Save draft").click()
+    expect(page.get_by_text("Enter the confirmed quantity in ERP selling units.")).to_be_visible()
+    expect(page.get_by_text("Select a SKU before resolving this line.")).to_be_visible()
+    assert in_db(lambda: Proposal.objects.get(source_email_id="E037").version) == 1

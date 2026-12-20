@@ -1,7 +1,7 @@
 {% load console_format %}
 <li class="event">
   <div class="event-line"><strong>{{ event.kind|readable }}</strong><time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"M j, Y · H:i:s T" }}</time></div>
-  <p>{{ event.actor }}{% if event.proposal_id %} · Proposal #{{ event.proposal_id }}{% endif %}{% if show_case %} · <a href="{% url 'console:case' event.case_id %}">{{ event.case.title }}</a>{% endif %}</p>
+  <p>{{ event.actor }}{% if event.proposal_id %} · Proposal #{{ event.proposal_id }}{% endif %}{% if show_case %} · <a href="{% url 'console:case' event.case_id %}">{{ event.case.display_title }}</a>{% endif %}</p>
   {% if event.kind == "agent_interpretation" %}
   {% for request in event.requests_read %}
   <div class="interpretation"><p><strong>{{ request.headline }}</strong>{% if request.destination %} · {{ request.destination }}{% endif %}</p>
