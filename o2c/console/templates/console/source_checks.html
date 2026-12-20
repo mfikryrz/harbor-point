@@ -1,0 +1,17 @@
+{% load console_format %}
+{% if evidence.destination %}<p><strong>Delivery location</strong> · {{ evidence.destination }}</p>{% endif %}
+{% if evidence.date_resolution.verified %}<p><strong>Verified delivery date</strong> · {{ evidence.date_resolution.verified }}</p>{% endif %}
+{% for line in evidence.lines %}
+<section class="line-check"><h4>Line {{ forloop.counter }}{% if line.explicit_sku %} · {{ line.explicit_sku }}{% endif %}</h4>
+{% if line.source %}<blockquote>{{ line.source }}</blockquote>{% endif %}
+<dl class="detail-fields">
+<dt>Quantity requested</dt><dd>{% if line.requested_quantity != None %}{{ line.requested_quantity|floatformat:"-4" }}{% if line.source_unit and line.source_unit != "unspecified" %} ({{ line.source_unit }}){% endif %}{% else %}Unspecified{% endif %}</dd>
+<dt>Catalog candidates</dt><dd>{% for candidate in line.candidates %}<div>{{ candidate.name }} · {{ candidate.sku }} · {{ candidate.status }}</div>{% empty %}None recorded{% endfor %}</dd>
+<dt>Available at check</dt><dd>{% if line.availability.available != None %}{{ line.availability.available }}{% else %}Unknown{% endif %}</dd>
+{% if line.availability.incoming %}<dt>Incoming supply</dt><dd>{% for shipment in line.availability.incoming %}<div>{{ shipment.quantity }} due {{ shipment.expected }}</div>{% endfor %}</dd>{% endif %}
+{% if line.baseline_price != None %}<dt>ERP reference price</dt><dd>{{ line.baseline_price|usd }}</dd>{% endif %}
+</dl></section>
+{% endfor %}
+{% if evidence.credit %}<h4>Customer credit at check</h4>{% detail_values evidence.credit %}{% endif %}
+{% if evidence.quotes %}<h4>Customer’s words</h4>{% for quote in evidence.quotes %}<blockquote>{{ quote }}</blockquote>{% endfor %}{% endif %}
+<details><summary>Technical record (JSON)</summary><pre class="data">{{ evidence|as_json }}</pre></details>

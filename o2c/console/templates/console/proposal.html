@@ -31,8 +31,7 @@
   </div>{% endif %}
   {% if proposal.price_approved_by %}<p class="proposal-summary">Price authorization: <strong>{{ proposal.price_approved_by }}</strong> · proposal v{{ proposal.price_approved_version }}</p>{% endif %}
   {% if proposal.evidence %}<details class="inside evidence"><summary>Source evidence</summary>
-    {% if proposal.evidence.quotes %}<ul>{% for quote in proposal.evidence.quotes %}<li>{{ quote }}</li>{% endfor %}</ul>{% endif %}
-    <pre class="data">{{ proposal.evidence|as_json }}</pre>
+    {% include "console/source_checks.html" with evidence=proposal.evidence only %}
   </details>{% endif %}
   {% if proposal.allow_receipt %}<details class="inside"><summary>Record verified stock receipt</summary>
     <p class="muted">Record only whole selling units received and verified in ERP. This does not release the order.</p>

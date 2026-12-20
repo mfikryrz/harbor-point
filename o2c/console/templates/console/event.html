@@ -2,6 +2,8 @@
 <li class="event">
   <div class="event-line"><strong>{{ event.kind|readable }}</strong><time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"M j, Y · H:i:s T" }}</time></div>
   <p>{{ event.actor }}{% if event.proposal_id %} · Proposal #{{ event.proposal_id }}{% endif %}{% if show_case %} · <a href="{% url 'console:case' event.case_id %}">{{ event.case.title }}</a>{% endif %}</p>
-  {% if event.detail %}{% if event.detail.note %}<p class="note">{{ event.detail.note }}</p>{% endif %}
-  <details><summary>Event details</summary><pre class="data">{{ event.detail|as_json }}</pre></details>{% endif %}
+  {% if event.detail %}<details><summary>Event details</summary>
+    {% detail_values event.detail %}
+    <details><summary>Technical record (JSON)</summary><pre class="data">{{ event.detail|as_json }}</pre></details>
+  </details>{% endif %}
 </li>

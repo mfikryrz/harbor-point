@@ -1,0 +1,1 @@
+{% load console_format %}{% if fields %}<dl class="detail-fields">{% for label, item in fields %}<dt>{{ label }}</dt><dd>{% detail_values item %}</dd>{% endfor %}</dl>{% elif items %}<ul>{% for item in items %}<li>{% detail_values item %}</li>{% endfor %}</ul>{% elif value != None %}{{ value }}{% endif %}

@@ -54,3 +54,31 @@ def usd(value):
 @register.filter
 def as_json(value):
     return json.dumps(value, ensure_ascii=False, indent=2, cls=DjangoJSONEncoder)
+
+
+FIELD_LABELS = {
+    "email_id": "Source email", "intent": "Request type", "model_intents": "Interpreted requests",
+    "total_usd": "Order total (USD)", "customer_commitment": "Customer credit committed (USD)",
+    "inventory_deltas": "Change in allocated stock", "requires_price_decision": "Price review required",
+    "sku": "SKU", "qty": "Quantity", "ship_to": "Delivery location", "discount_usd": "Discount (USD)",
+    "open_balance": "Open balance (USD)", "new_commitments": "New commitments (USD)",
+    "limit": "Credit limit (USD)", "reserved_credit": "Credit reserved (USD)",
+    "operator_note": "Operator’s note", "assessment": "Price assessment", "eligible": "Within delegated limits",
+}
+TRACE_FIELDS = {"request_fingerprint", "source_fingerprint", "prompt_version", "latency_ms",
+                "usage", "calls", "tools", "source_digest"}
+
+
+@register.inclusion_tag("console/detail_values.html")
+def detail_values(value):
+    if isinstance(value, dict):
+        fields = [(FIELD_LABELS.get(k, k.replace("_", " ").capitalize() if k.islower() else k), v)
+                  for k, v in value.items() if k not in TRACE_FIELDS and v not in (None, "", [], {})]
+        return {"fields": fields}
+    if isinstance(value, list):
+        return {"items": value}
+    if isinstance(value, bool):
+        return {"value": "Yes" if value else "No"}
+    if isinstance(value, str):
+        value = STATUS_LABELS.get(value, value)
+    return {"value": value}

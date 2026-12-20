@@ -263,3 +263,11 @@ input[type=checkbox] { width: 1.05rem; height: 1.05rem; accent-color: var(--teal
   .inbox-table td:nth-child(3) { grid-column: 2; grid-row: 2; text-align: right; align-self: end }
   .inbox-table td:nth-child(4) { grid-column: 2; grid-row: 1; text-align: right }
 }
+
+.detail-fields { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr); gap: .35rem .8rem; margin: .7rem 0; overflow-wrap: anywhere }
+.detail-fields dt { color: var(--muted); font-weight: 600 }
+.detail-fields dd { margin: 0 }
+.detail-fields :is(dl,ul) { margin-top: 0 }
+.line-check { border-top: 1px solid var(--line); padding: .6rem 0 }
+.evidence blockquote { margin: .5rem 0; padding-left: .75rem; border-left: 2px solid #a4b8b2; white-space: pre-line }
+@media (max-width: 650px) { .detail-fields { display: block } .detail-fields dd { margin-bottom: .5rem } }
