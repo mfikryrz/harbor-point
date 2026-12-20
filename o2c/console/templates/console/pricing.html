@@ -5,12 +5,12 @@
 <section class="panel table-panel">
   <div class="tool-row"><h2>Pricing proposals <span class="count">{{ entries.paginator.count }}</span></h2></div>
   {% if entries %}
-  <div class="table-scroll"><table><thead><tr><th scope="col">Proposal</th><th scope="col">Customer</th><th scope="col">ERP / proposed price</th><th scope="col">Status</th></tr></thead>
+  <div class="table-scroll"><table class="compact-table pricing-table"><thead><tr><th scope="col">Proposal</th><th scope="col">Customer</th><th scope="col">ERP / proposed price</th><th scope="col">Status</th></tr></thead>
   <tbody>{% for proposal in entries %}<tr>
     <td><a class="row-link" href="{% url 'console:case' proposal.case_id %}#proposal-{{ proposal.pk }}">{{ proposal.case.display_title }}</a><small>Proposal #{{ proposal.pk }} · v{{ proposal.version }}</small></td>
-    <td>{{ proposal.customer.name|default:"Unverified" }}</td>
-    <td>{% for line in proposal.display_lines %}{% if line.requested_price != None %}<div>{{ line.unit_price|usd }} → <strong>{{ line.requested_price|usd }}</strong><small class="mono">{{ line.product_id|default:line.description }}</small></div>{% endif %}{% endfor %}</td>
-    <td><span class="badge {{ proposal.status }}">{{ proposal.status|readable }}</span></td>
+    <td data-label="Customer">{{ proposal.customer.name|default:"Unverified" }}</td>
+    <td data-label="ERP / proposed price">{% for line in proposal.display_lines %}{% if line.requested_price != None %}<div>{{ line.unit_price|usd }} → <strong>{{ line.requested_price|usd }}</strong><small class="mono">{{ line.product_id|default:line.description }}</small></div>{% endif %}{% endfor %}</td>
+    <td data-label="Status"><span class="badge {{ proposal.status }}">{{ proposal.status|readable }}</span></td>
   </tr>{% endfor %}</tbody></table></div>
   {% else %}<div class="empty"><h3>No open price requests</h3><p>Requested prices and cases awaiting approval appear here.</p></div>{% endif %}
   {% include "console/pager.html" %}

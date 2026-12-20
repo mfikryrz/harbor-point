@@ -139,3 +139,15 @@ def draft_edit_event(detail):
             "requested_price": "Proposed unit price",
         }, "issues")
     return {"detail": detail, "groups": groups, "status": after.get("status")}
+
+
+@register.filter
+def initials(value):
+    words = str(value or "").split("@")[0].split()
+    return "".join(word[0] for word in words[:2]).upper()
+
+
+@register.filter
+def mark_color(value):
+    """A stable visual cue per sender, independent of status or row order."""
+    return sum(map(ord, str(value))) % 6

@@ -13,8 +13,8 @@
       <thead><tr><th scope="col">SKU</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Line total</th></tr></thead>
       <tbody>{% for line in order.lines %}<tr>
         <th scope="row">{{ line.sku }}{% if line.line_no %}<small>Line {{ line.line_no }}</small>{% endif %}</th>
-        <td>{{ line.quantity|default_if_none:"—" }}{% if line.shipped != None %}<small>{{ line.shipped }} shipped</small>{% endif %}</td>
-        <td>{{ line.price|usd }}</td><td>{{ line|release_line_total|usd }}</td>
+        <td data-label="Qty">{{ line.quantity|default_if_none:"—" }}{% if line.shipped != None %}<small>{{ line.shipped }} shipped</small>{% endif %}</td>
+        <td data-label="Unit price">{{ line.price|usd }}</td><td data-label="Line total">{{ line|release_line_total|usd }}</td>
       </tr>{% endfor %}</tbody>
     </table></div>
   </details>

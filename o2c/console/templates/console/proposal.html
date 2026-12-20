@@ -13,10 +13,10 @@
     {% if proposal.order_id %}<div><dt>ERP order</dt><dd><a href="{% url 'console:order' proposal.order_id %}">{{ proposal.order_id }}</a> · {{ proposal.order.status|readable }}</dd></div>{% endif %}
   </dl>
   {% if proposal.reasons %}<div class="issue-box"><strong>Decision notes</strong><ul>{% for reason in proposal.reasons %}<li>{{ reason }}</li>{% endfor %}</ul></div>{% endif %}
-  {% if proposal.next_step %}<p class="next-step"><strong>Next step</strong> · {{ proposal.next_step }}</p>{% endif %}
+  {% if proposal.next_step %}<p class="next-step"><strong>Next step</strong> · {{ proposal.next_step }}{% if proposal.open_question %} <a href="#conversation-{{ proposal.pk }}">View conversation ↓</a>{% endif %}</p>{% endif %}
   {% if proposal.obstacles %}<div class="issue-box"><strong>Current ERP checks</strong><ul>{% for issue in proposal.obstacles %}<li>{{ issue }}</li>{% endfor %}</ul></div>{% endif %}
   {% include "console/previous.html" %}
-  {% if proposal.evidence.summary and not proposal.shipped %}<p class="proposal-summary">{{ proposal.evidence.summary }}</p>{% endif %}
+  {% if proposal.evidence.summary and not proposal.shipped and proposal.evidence.summary != proposal.source_email.body and proposal.evidence.summary != proposal.source_email.subject %}<p class="proposal-summary">{{ proposal.evidence.summary }}</p>{% endif %}
   {% if proposal.display_lines %}
   <div class="table-scroll"><table class="lines"><thead><tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col" class="numeric">ERP price</th><th scope="col" class="numeric">Proposed</th></tr></thead>
   <tbody>{% for line in proposal.display_lines %}<tr>

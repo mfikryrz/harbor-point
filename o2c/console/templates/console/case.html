@@ -15,10 +15,10 @@
     {% if notices %}
     <section class="panel padded"><h2>Customer notifications</h2><ul class="plain-list">{% for notice in notices %}<li><details><summary><strong>{{ notice.subject }}</strong> <span class="badge {{ notice.status }}">{{ notice.status|readable }}</span></summary><span class="meta">To {{ notice.recipient }}</span><div class="mail-body">{{ notice.body }}</div></details></li>{% endfor %}</ul></section>
     {% endif %}
-    <section class="panel padded" id="history"><h2>Decision history</h2><ul class="timeline">{% for event in events %}{% include "console/event.html" %}{% empty %}<li class="muted">No actions recorded.</li>{% endfor %}</ul></section>
+    <section class="panel padded" id="history"><h2>{% include "console/icon.html" with name='activity' only %}Decision history</h2><ul class="timeline">{% for event in events %}{% include "console/event.html" %}{% empty %}<li class="muted">No actions recorded.</li>{% endfor %}</ul></section>
   </div>
   <aside class="stack">
-    <section id="source" class="panel padded"><h2>Source messages</h2>{% for email in source_emails %}{% include "console/source.html" %}{% endfor %}</section>
+    <section id="source" class="panel padded"><h2>{% include "console/icon.html" with name='mailbox' only %}Source messages</h2>{% for email in source_emails %}{% include "console/source.html" %}{% endfor %}</section>
     <section class="panel padded"><details><summary class="section-summary">Report a decision</summary>
       <p class="muted">Flag a decision for investigation. Your report appears in the audit trail.</p>
       <form method="post" action="{% url 'console:report' case.pk %}" class="form-stack">

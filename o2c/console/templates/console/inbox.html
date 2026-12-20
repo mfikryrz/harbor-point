@@ -1,19 +1,24 @@
 {% extends "console/base.html" %}{% load console_format %}
 {% block title %}Order inbox{% endblock %}
 {% block content %}
-<header class="hero"><div><h1>Order inbox</h1><p>Incoming customer requests and their ERP decisions.</p></div></header>
+<header class="hero"><div><h1>Order inbox</h1></div>
+  <div class="inbox-shortcuts">
+    {% if replies.answered %}<a href="?state=answered">{% include "console/icon.html" with name='reply' only %}Reply received <strong>{{ replies.answered }}</strong></a>{% endif %}
+    {% if replies.waiting %}<a href="?state=waiting">{% include "console/icon.html" with name='mailbox' only %}Awaiting reply <strong>{{ replies.waiting }}</strong></a>{% endif %}
+  </div>
+</header>
 <section class="metrics" aria-label="Inbox totals">
-  <a class="metric" href="{% url 'console:inbox' %}"><span>Emails received</span><strong>{{ stats.emails }}</strong></a>
-  <a class="metric review-metric" href="?state=review"><span>Proposals to review</span><strong>{{ stats.needs_review }}</strong></a>
-  <a class="metric block-metric" href="?state=blocked"><span>Blocked proposals</span><strong>{{ stats.blocked }}</strong></a>
-  <a class="metric release-metric" href="?state=released"><span>Released proposals</span><strong>{{ stats.released }}</strong></a>
+  <a class="metric" {% if selected == "" %}aria-current="page"{% endif %} href="{% url 'console:inbox' %}"><span>Emails received</span><strong>{{ stats.emails }}</strong></a>
+  <a class="metric review-metric" {% if selected == "review" %}aria-current="page"{% endif %} href="?state=review"><span>Proposals to review</span><strong>{{ stats.needs_review }}</strong></a>
+  <a class="metric block-metric" {% if selected == "blocked" %}aria-current="page"{% endif %} href="?state=blocked"><span>Blocked proposals</span><strong>{{ stats.blocked }}</strong></a>
+  <a class="metric release-metric" {% if selected == "released" %}aria-current="page"{% endif %} href="?state=released"><span>Released proposals</span><strong>{{ stats.released }}</strong></a>
 </section>
-<section class="panel table-panel">
+<section class="panel table-panel inbox-panel">
   <div class="tool-row">
     <div><h2>Messages <span class="count">{{ entries.paginator.count }}</span></h2>{% if stats.pending %}<a class="meta" href="?state=pending">{{ stats.pending }} awaiting intake</a>{% endif %}</div>
     <form method="get" class="filters">
       <label class="sr" for="search">Search by email, subject, sender, PO or sales order</label>
-      <input type="search" id="search" name="q" value="{{ q }}" placeholder="Email, customer or PO" maxlength="160">
+      <div class="search-box">{% include "console/icon.html" with name='search' only %}<input type="search" id="search" name="q" value="{{ q }}" placeholder="Search email, customer or PO" maxlength="160"></div>
       <label class="sr" for="filter">Filter by status</label>
       <select id="filter" name="state">{% for value, label in filters %}<option value="{{ value }}" {% if selected == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
       <button type="submit" class="btn secondary small">Filter</button>
@@ -24,11 +29,11 @@
   <div class="table-scroll"><table class="inbox-table"><thead><tr><th scope="col">Customer / subject</th><th scope="col">Received (UTC)</th><th scope="col">Case status</th><th scope="col">Source</th></tr></thead>
   <tbody>{% for email in entries %}
     <tr>
-      <td><a class="row-link" href="{% url 'console:email' email.pk %}">{% if email.case_id and email.case.display_title != email.case.title %}{{ email.case.display_title }}{% else %}{{ email.subject|default:"(No subject)" }}{% endif %}</a>
-        <small>{% if email.case_id and email.case.display_title != email.case.title %}Subject · {{ email.subject|default:"(No subject)" }}{% else %}{{ email.account_name }}{% endif %}</small></td>
+      <td><div class="mail-row"><span class="customer-mark" data-tone="{{ email.account_name|mark_color }}" aria-hidden="true">{{ email.account_name|initials }}</span><div><a class="row-link" href="{% url 'console:email' email.pk %}">{% if email.case_id and email.case.display_title != email.case.title %}{{ email.case.display_title }}{% else %}{{ email.subject|default:"(No subject)" }}{% endif %}</a>
+        <small>{% if email.case_id and email.case.display_title != email.case.title %}Subject · {{ email.subject|default:"(No subject)" }}{% else %}{{ email.account_name }}{% endif %}</small></div></div></td>
       <td><span class="mono">{{ email.received_at|date:"H:i" }}</span><small>{{ email.received_at|date:"M j, Y" }}</small></td>
       <td><span class="badge {{ email.summary.state }}">{{ email.summary.state|readable }}</span>{% if email.reply_state %}<small>{{ email.reply_state }}</small>{% endif %}{% if email.summary.order_count > 1 %}<small>{{ email.summary.released }} of {{ email.summary.order_count }} released</small>{% endif %}</td>
-      <td>{% if email.simulated_by %}<span class="badge review">Test email</span> {% endif %}<a class="id-link" href="{% url 'console:email' email.pk %}">{{ email.email_id|truncatechars:14 }} <span aria-hidden="true">↗</span></a></td>
+      <td>{% if email.simulated_by %}<span class="badge review">Test email</span> {% endif %}<a class="id-link" href="{% url 'console:email' email.pk %}">{{ email.email_id|truncatechars:14 }} {% include "console/icon.html" with name='chevron' only %}</a></td>
     </tr>
   {% endfor %}</tbody></table></div>
   {% else %}

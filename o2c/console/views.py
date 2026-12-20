@@ -150,6 +150,10 @@ def inbox(request):
         questions = [q for p in proposals for q in p.questions.all() if not q.closed_at]
         email.reply_state = ("Reply received" if any(q.received_at for q in questions) else "Awaiting reply") if questions else ""
         email.account_name = next((p.customer.name for p in proposals if p.customer_id), email.sender_name or email.sender)
+    replies = Clarification.objects.filter(closed_at=None).aggregate(
+        waiting=Count("proposal__case_id", filter=Q(received_at=None), distinct=True),
+        answered=Count("proposal__case_id", filter=Q(received_at__isnull=False), distinct=True),
+    )
     stats = Proposal.objects.aggregate(
         needs_review=Count("pk", filter=Q(status__in=REVIEW)),
         blocked=Count("pk", filter=Q(status="blocked")),
@@ -158,7 +162,7 @@ def inbox(request):
     stats["emails"] = Email.objects.count()
     stats["pending"] = Email.objects.filter(case__isnull=True).count()
     return render_page(request, "inbox", {
-        "entries": entries, "stats": stats, "q": search, "selected": selected, "filters": FILTERS,
+        "entries": entries, "stats": stats, "replies": replies, "q": search, "selected": selected, "filters": FILTERS,
     })
 
 

@@ -3,7 +3,7 @@
 {% block content %}
 <a class="back" href="{% url 'console:tester' %}">← Buyer inbox</a>
 <header class="hero">
-  <div><div class="eyebrow">Tester workspace</div><h1>Email library</h1>
+  <div><h1>Email library</h1>
     <p>Read incoming emails or reuse a message. Editing a copy leaves the original unchanged.</p></div>
   <a class="btn" href="{% url 'console:tester_compose' %}">+ New email</a>
 </header>
@@ -27,7 +27,7 @@
     {% for email in entries %}
     <li><details {% if focus or entries.paginator.count == 1 %}open{% endif %}>
       <summary><span><strong>{{ email.subject|default:"(No subject)" }}</strong>
-        <small>{{ email.sender_name }} · {{ email.sender }} · {{ email.received_at|date:"M j, Y · H:i T" }}</small></span>
+        <small>{{ email.sender_name }} · {{ email.sender }} <time>· {{ email.received_at|date:"M j, Y · H:i T" }}</time></small></span>
         <span class="badge {{ email.intake }}">{% if email.simulated_by %}Test · {{ email.intake|readable }}{% else %}Example · {{ email.pk }}{% endif %}</span></summary>
       <p class="meta">To {{ email.recipient }} · {{ email.pk }}{% if email.case_id %} · Case #{{ email.case_id }}{% endif %}</p>
       <div class="mail-body">{{ email.body }}</div>

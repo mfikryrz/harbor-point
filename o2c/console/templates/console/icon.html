@@ -1,0 +1,14 @@
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+{% if name == 'inbox' %}<path d="M3 12l3.5-8h11l3.5 8v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 12h5a4 4 0 0 0 8 0h5"/>
+{% elif name == 'pricing' %}<path d="M3 4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.3"/>
+{% elif name == 'mailbox' %}<rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>
+{% elif name == 'activity' %}<path d="M3 11a9 9 0 1 1 2 7M3 5v6h5m4-4v5l3 2"/>
+{% elif name == 'controls' %}<path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+{% elif name == 'tester_library' %}<path d="M4 4v16m4-16v16m4-13v13m4-15 4 15"/>
+{% elif name == 'tester_compose' %}<path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7m-9-1 9-9 3 3-9 9-4 1z"/>
+{% elif name == 'logout' %}<path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/>
+{% elif name == 'reply' %}<path d="m10 5-7 7 7 7v-4c6-1 9 1 11 4 0-7-3-10-11-10z"/>
+{% elif name == 'search' %}<circle cx="10" cy="10" r="6.8"/><path d="m15.5 15.5 5.5 5.5"/>
+{% elif name == 'chevron' %}<path d="m9 5 7 7-7 7"/>
+{% endif %}
+</svg>

@@ -32,7 +32,9 @@ These are shared fictional accounts. Only the simulated mailbox receives message
 
 The inbox accepts searches by email ID. **Audit** contains the operator and agent decisions. **Controls** shows parked jobs and switches for individual automated decisions. A change to a switch is attributed to the authenticated user.
 
-![Live operator view of E005, with independent delivery proposals beside the buyer’s original email](docs/operator-case.png)
+[Interface review and screenshots](docs/results/design/README.md) cover the operator inbox, customer conversations, mobile price review and the tester workspace.
+
+![Order inbox with status filters, customer names and a shortcut to unanswered questions](docs/results/design/inbox-1280.png)
 
 The source handoff includes a Git bundle. Clone it with `git clone harbor-point-o2c.bundle harbor-point-o2c`, then change into `harbor-point-o2c`.
 

@@ -2,20 +2,17 @@
 {% block title %}Email simulator{% endblock %}
 {% block content %}
 <header class="hero">
-  <div><div class="eyebrow">Tester workspace</div>
+  <div>
     <h1>Email simulator</h1>
     <p>Use fictional data only. The simulator does not send external email.</p>
   </div>
   <a class="btn" href="{% url 'console:tester_compose' %}">+ New email</a>
 </header>
-<div class="sim-actions">
-  <a class="panel padded" href="?state=waiting"><strong>Reply as a customer <span class="count">{{ waiting }}</span></strong>
-    <span>{% if waiting %}Open questions waiting for your reply{% else %}No open questions. Ask one from an operator case first.{% endif %}</span></a>
-  <a class="panel padded" href="{% url 'console:tester_library' %}?state=pack"><strong>Browse example emails →</strong>
-    <span>Choose a message and edit a copy for a new test.</span></a>
-  <a class="panel padded" href="{% url 'console:tester_library' %}?state=tests"><strong>Sent test emails →</strong>
-    <span>Check whether the agent processed a new message.</span></a>
-</div>
+<nav class="sim-actions" aria-label="Simulation shortcuts">
+  <a href="?state=waiting" {% if selected == "waiting" %}aria-current="page"{% endif %}>{% include "console/icon.html" with name='reply' only %}Reply as a customer <span class="count">{{ waiting }}</span></a>
+  <a href="{% url 'console:tester_library' %}?state=pack">{% include "console/icon.html" with name='tester_library' only %}Browse example emails</a>
+  <a href="{% url 'console:tester_library' %}?state=tests">{% include "console/icon.html" with name='mailbox' only %}Sent test emails</a>
+</nav>
 <section class="panel padded sim-messages">
   <div class="tool-row unpadded">
     <h2>Buyer inbox <span class="count">{{ entries.paginator.count }}</span></h2>
@@ -38,7 +35,7 @@
     <li id="delivery-{{ notice.pk }}">
       <details {% if focus or entries.paginator.count == 1 %}open{% endif %}>
         <summary>
-          <span><strong>{{ notice.subject }}</strong><small>To {{ notice.recipient }} · {{ notice.delivered_at|date:"M j, Y · H:i T" }}</small></span>
+          <span><strong>{{ notice.subject }}</strong><small>To {{ notice.recipient }} <time>· {{ notice.delivered_at|date:"M j, Y · H:i T" }}</time></small></span>
           {% if notice.question.received_at %}<span class="badge released">Answered</span>
           {% elif notice.question.closed_at %}<span class="badge">Closed</span>
           {% elif notice.question %}<span class="badge review">Needs reply</span>
@@ -61,7 +58,7 @@
       </details>
     </li>
   {% empty %}
-    <li class="empty"><h3>No matching deliveries</h3><p>{% if q or selected %}Try another search or show all deliveries.{% else %}Questions and notifications appear here once delivered. You can start a test from the email library.{% endif %}</p></li>
+    <li class="empty"><h3>No matching deliveries</h3><p>{% if selected == "waiting" and not q %}Send a question from an operator case. It will appear here after delivery.{% elif q or selected %}Try another search or show all deliveries.{% else %}Questions and notifications appear here once delivered. You can start a test from the email library.{% endif %}</p></li>
   {% endfor %}
   </ul>
   {% include "console/pager.html" %}

@@ -463,6 +463,12 @@ def test_maria_comparison_question_reply_and_release(desk):
     question.fill(question.input_value() + "\nPlease confirm Pier Street.")
     button(page, "Send question").click()
     expect(page.get_by_text("Awaiting reply", exact=True)).to_be_visible()
+    page.get_by_role("link", name="View conversation").click()
+    expect(page.locator(".exchange")).to_be_in_viewport()
+    page.goto(origin + "/")
+    page.locator(".inbox-shortcuts").get_by_role("link", name="Awaiting reply 1").click()
+    expect(page.locator(".inbox-table tbody tr")).to_have_count(1)
+    page.locator(".row-link").click()
     expect(page.get_by_role("link", name="Edit draft")).to_have_count(0)
     in_db(lambda: call_command("drain_jobs"))
     page.get_by_role("link", name="View delivery").click()
@@ -481,7 +487,8 @@ def test_maria_comparison_question_reply_and_release(desk):
     page.reload()
     expect(page.locator(".answer")).to_contain_text("Repeat SO-24054")
     in_db(lambda: call_command("drain_jobs"))
-    page.goto(origin + "/?state=answered")
+    page.goto(origin + "/")
+    page.locator(".inbox-shortcuts").get_by_role("link", name="Reply received 1").click()
     expect(page.locator(".inbox-table tbody tr")).to_have_count(1)
     page.locator(".row-link").click()
     expect(page.locator(".exchange")).to_contain_text("Agent check")
@@ -592,3 +599,21 @@ def test_tester_email_templates_and_new_message(desk):
     expect(page.locator(".source")).to_contain_text("Test email")
     viewport_check(page)
     assert in_db(lambda: Email.objects.get(pk="E036").subject) == "The usual please"
+
+
+def test_compact_tables_and_inbox_navigation(desk):
+    page, origin = desk
+    login(page, origin)
+    expect(page.locator(".primary [aria-current=page]")).to_have_text("Order inbox")
+    page.locator(".review-metric").click()
+    expect(page.locator(".review-metric")).to_have_attribute("aria-current", "page")
+    for path in ("/", "/pricing/", "/orders/SO-24054/", "/activity/"):
+        page.goto(origin + path)
+        if path == "/activity/":
+            page.locator(".release-section summary").first.click()
+        table = page.locator(".table-scroll:visible").first
+        expect(table).to_be_visible()
+        for width in (1280, 768, 651, 561, 390, 320):
+            page.set_viewport_size({"width": width, "height": 820})
+            assert table.evaluate("el => el.scrollWidth <= el.clientWidth + 1"), (path, width)
+            assert page.locator(".primary").evaluate("el => el.scrollWidth <= el.clientWidth + 1")

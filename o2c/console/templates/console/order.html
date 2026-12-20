@@ -6,8 +6,8 @@
 <section class="panel table-panel">
   <div class="tool-row"><h2>Current order</h2></div>
   <dl class="facts"><div><dt>Customer PO</dt><dd>{{ order.customer_po|default:"—" }}</dd></div><div><dt>Order date</dt><dd>{{ order.order_date|date:"M j, Y" }}</dd></div><div><dt>Requested date</dt><dd>{{ order.requested_date|date:"M j, Y"|default:"—" }}</dd></div><div><dt>Ship to</dt><dd>{{ order.ship_to.address }}</dd></div></dl>
-  <div class="table-scroll"><table><thead><tr><th>Product</th><th>Ordered</th><th>Shipped</th><th class="numeric">Unit price</th><th class="numeric">Total</th></tr></thead>
-    <tbody>{% for line in lines %}<tr><td><strong>{{ line.product.name }}</strong><small class="mono">{{ line.product_id }}</small></td><td>{{ line.qty_ordered }} {{ line.product.sell_uom }}</td><td>{{ line.qty_shipped }} {{ line.product.sell_uom }}</td><td class="numeric">{{ line.unit_price|usd }}</td><td class="numeric">{{ line.extended|usd }}</td></tr>{% empty %}<tr><td colspan="5">No order lines.</td></tr>{% endfor %}</tbody>
+  <div class="table-scroll"><table class="compact-table order-table"><thead><tr><th>Product</th><th>Ordered</th><th>Shipped</th><th class="numeric">Unit price</th><th class="numeric">Total</th></tr></thead>
+    <tbody>{% for line in lines %}<tr><td><strong>{{ line.product.name }}</strong><small class="mono">{{ line.product_id }}</small></td><td data-label="Ordered">{{ line.qty_ordered }} {{ line.product.sell_uom }}</td><td data-label="Shipped">{{ line.qty_shipped }} {{ line.product.sell_uom }}</td><td data-label="Unit price" class="numeric">{{ line.unit_price|usd }}</td><td data-label="Total" class="numeric">{{ line.extended|usd }}</td></tr>{% empty %}<tr><td colspan="5">No order lines.</td></tr>{% endfor %}</tbody>
     <tfoot><tr><th colspan="4">Order total</th><td class="numeric">{{ total|usd }}</td></tr></tfoot>
   </table></div>
 </section>
