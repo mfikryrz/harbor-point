@@ -271,3 +271,25 @@ input[type=checkbox] { width: 1.05rem; height: 1.05rem; accent-color: var(--teal
 .line-check { border-top: 1px solid var(--line); padding: .6rem 0 }
 .evidence blockquote { margin: .5rem 0; padding-left: .75rem; border-left: 2px solid #a4b8b2; white-space: pre-line }
 @media (max-width: 650px) { .detail-fields { display: block } .detail-fields dd { margin-bottom: .5rem } }
+
+.release-record { margin-top: .65rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.release-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem 1rem; padding: .7rem .85rem; background: #edf2ec }
+.release-heading > div { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .55rem }
+.release-total span { font-size: .8rem; color: var(--muted) }
+.release-total strong { font-variant-numeric: tabular-nums }
+.release-section { padding: .55rem .85rem; border-top: 1px solid var(--line) }
+.release-lines :is(th,td) { padding: .45rem .4rem; text-align: right; font-variant-numeric: tabular-nums }
+.release-lines th:first-child { text-align: left; padding-left: 0 }
+.release-lines tbody th { font-size: .85rem; white-space: nowrap }
+.release-lines small { display: block; font: normal .73rem/1.4 var(--sans); color: var(--muted) }
+.release-facts { padding: .4rem 0; gap: .65rem 1.5rem }
+.release-stock { margin-top: .6rem; font-size: .85rem }
+.release-stock ul { display: flex; flex-wrap: wrap; gap: .25rem 1.2rem; list-style: none; margin: .3rem 0; padding: 0 }
+.release-stock b { margin-left: .2rem; font-variant-numeric: tabular-nums }
+@media (max-width: 560px) {
+  .release-section { padding-inline: .55rem }
+  .release-lines :is(th,td) { padding-inline: .2rem }
+  .release-lines thead th { white-space: normal; letter-spacing: .02em }
+  .release-lines tbody :is(td,th) { font-size: .8rem }
+  .release-lines small { font-size: .68rem }
+}

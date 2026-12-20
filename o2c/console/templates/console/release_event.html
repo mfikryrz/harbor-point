@@ -1,0 +1,37 @@
+{% load console_format %}
+<div class="release-record">
+  <div class="release-heading">
+    <div><a class="id-link" href="{% url 'console:order' order.order %}">{{ order.order }}</a>
+      {% if order.status %}<span class="badge" aria-label="Order status at release">{{ order.status|readable }}</span>{% endif %}</div>
+    <div class="release-total"><span>Order total</span><strong>{{ release.total_usd|usd }}</strong></div>
+  </div>
+  {% if order.lines %}
+  <details class="release-section">
+    <summary>{{ order.lines|length }} order line{{ order.lines|pluralize }}</summary>
+    <div class="table-scroll"><table class="release-lines">
+      <caption class="sr">Order lines at release</caption>
+      <thead><tr><th scope="col">SKU</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Line total</th></tr></thead>
+      <tbody>{% for line in order.lines %}<tr>
+        <th scope="row">{{ line.sku }}{% if line.line_no %}<small>Line {{ line.line_no }}</small>{% endif %}</th>
+        <td>{{ line.quantity|default_if_none:"—" }}{% if line.shipped != None %}<small>{{ line.shipped }} shipped</small>{% endif %}</td>
+        <td>{{ line.price|usd }}</td><td>{{ line|release_line_total|usd }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+  {% endif %}
+  <details class="release-section">
+    <summary>Release details</summary>
+    <dl class="facts release-facts">
+      {% if order.customer %}<div><dt>Customer</dt><dd>{{ order.customer }}</dd></div>{% endif %}
+      {% if order.ship_to %}<div><dt>Delivery location</dt><dd>{{ order.ship_to }}</dd></div>{% endif %}
+      {% if order.reserved_credit != None %}<div><dt>Credit reserved for order</dt><dd>{{ order.reserved_credit|usd }}</dd></div>{% endif %}
+      {% if release.customer_commitment != None %}<div><dt>Total credit committed by account</dt><dd>{{ release.customer_commitment|usd }}</dd></div>{% endif %}
+      {% if order.version %}<div><dt>Order version</dt><dd>{{ order.version }}</dd></div>{% endif %}
+      {% if release.proposal_version %}<div><dt>Proposal version</dt><dd>{{ release.proposal_version }}</dd></div>{% endif %}
+      {% if release.price_approved_by %}<div><dt>Price approved by</dt><dd>{{ release.price_approved_by }}</dd></div>{% endif %}
+    </dl>
+    {% if release.inventory_deltas %}<div class="release-stock"><strong>Change in allocated stock</strong>
+      <ul>{% for sku, delta in release.inventory_deltas.items %}<li>{{ sku }} <b>{% if delta > 0 %}+{% endif %}{{ delta }}</b></li>{% endfor %}</ul>
+    </div>{% endif %}
+  </details>
+</div>

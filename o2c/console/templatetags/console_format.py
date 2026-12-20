@@ -75,3 +75,11 @@ def detail_values(value):
     if isinstance(value, str):
         value = STATUS_LABELS.get(value, value)
     return {"value": value}
+
+
+@register.filter
+def release_line_total(line):
+    try:
+        return Decimal(str(line["price"])) * Decimal(str(line["quantity"]))
+    except (InvalidOperation, KeyError, TypeError):
+        return None
