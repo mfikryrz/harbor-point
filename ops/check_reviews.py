@@ -31,7 +31,7 @@ async def inspect(context, origin, role):
     await page.get_by_label("Username").fill(role)
     await page.get_by_label("Password").fill(os.environ[f"O2C_{role.upper()}_PASSWORD"])
     await page.get_by_role("button", name="Sign in").click()
-    await expect(page.locator("h1")).to_have_text("Order inbox")
+    await expect(page.locator("h1")).to_have_text("Email simulator" if role == "tester" else "Order inbox")
     semaphore = asyncio.Semaphore(3)
 
     async def visit(path):
@@ -42,6 +42,16 @@ async def inspect(context, origin, role):
                 response = await tab.goto(origin + path, wait_until="domcontentloaded")
                 assert response.ok and urlsplit(tab.url).path != "/login/", (path, response.status)
                 await expect(tab.locator("h1")).to_be_visible()
+                if path.startswith("/tester/"):
+                    await expect(tab.locator(".primary a")).to_have_count(3)
+                    await expect(tab.locator(".primary a:not([href^='/tester/'])")).to_have_count(0)
+                    if path == "/tester/new/?copy=E036":
+                        await expect(tab.locator("#id_sender")).to_have_value("maria@bluefinbistro.example")
+                        await expect(tab.locator("#id_subject")).to_have_value("The usual please")
+                    if path == "/tester/emails/?state=pack":
+                        await expect(tab.locator("h2 .count")).to_have_text("40")
+                if path == "/mailbox/":
+                    await expect(tab.locator("textarea")).to_have_count(0)
                 if path == "/controls/":
                     await expect(tab.get_by_text("Pause flow", exact=True)).to_have_count(
                         4 if role == "approver" else 0
@@ -81,6 +91,12 @@ async def inspect(context, origin, role):
     menus = ["/", "/controls/", "/pricing/", "/mailbox/", "/activity/", "/?state=answered", "/?state=waiting"]
     emails = range(1, 41) if role == "operator" else (24, 25, 36)
     paths = menus + [f"/emails/E{i:03d}/" for i in emails]
+    if role == "tester":
+        paths = [
+            "/tester/", "/tester/?state=waiting", "/tester/?state=answered",
+            "/tester/emails/?state=pack", "/tester/emails/?state=tests", "/tester/new/",
+            "/tester/emails/?q=E036", "/tester/new/?copy=E036",
+        ]
     try:
         for batch in (paths, links):
             results = await asyncio.gather(*(visit(path) for path in sorted(batch)), return_exceptions=True)
@@ -101,7 +117,10 @@ async def main():
         browser = await pw.chromium.launch(
             channel="chromium", executable_path=os.getenv("O2C_BROWSER_BINARY")
         )
-        for role in ("operator", "approver"):
+        roles = ["operator", "approver"]
+        if os.getenv("O2C_TESTER_PASSWORD"):
+            roles.append("tester")
+        for role in roles:
             context = await browser.new_context()
             await inspect(context, origin, role)
             await context.close()

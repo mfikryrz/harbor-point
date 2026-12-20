@@ -353,3 +353,28 @@ input[type=checkbox] { width: 1.05rem; height: 1.05rem; accent-color: var(--teal
   .comparison small { font-size: .68rem }
   .comparison th a { display: inline-block }
 }
+
+/* Separate workspace for the customer side of a test. */
+.sim-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin-bottom: 1.5rem }
+.sim-actions a { display: grid; align-content: start; gap: .35rem; text-decoration: none }
+.sim-actions a:hover { border-color: var(--teal); background: #f7faf4 }
+.sim-actions a > span { font-size: .88rem; color: var(--muted) }
+.sim-actions .count { background: #f7e8c8; color: #684718; border: 0 }
+.sim-actions strong { font-size: 1.06rem }
+.sim-messages, .sim-compose, .source, .hero { overflow-wrap: anywhere }
+.sim-messages summary > span:first-child { min-width: 0 }
+.sim-messages summary { padding-block: .2rem }
+.sim-messages details[open] summary { margin-bottom: .9rem }
+.sim-messages .mail-body { max-width: 86ch }
+.sim-messages .form-stack, .sim-compose .form-stack { grid-template-columns: minmax(0,1fr) }
+.sim-compose label, .sim-compose .button-row { margin-top: .65rem }
+.sim-compose aside { align-self: start }
+@media(max-width:760px) {
+  .sim-actions { grid-template-columns: 1fr; gap: .45rem; margin-bottom: 1rem }
+  .sim-actions a { padding: .75rem 1rem; gap: .15rem }
+}
+.sim-address { display: block; font-size: .82rem; color: var(--muted) }
+.sender-address:empty { display: none }
+@media(min-width:761px) {
+  .sender-address { display: none }
+}

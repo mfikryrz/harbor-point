@@ -1,7 +1,7 @@
 {% extends "console/base.html" %}{% load console_format %}
 {% block title %}Customer mailbox{% endblock %}
 {% block content %}
-<header class="hero"><div><h1>Customer mailbox</h1><p>Read simulated deliveries and reply to clarification requests as the buyer. No external messages are sent.</p></div></header>
+<header class="hero"><div><h1>Customer mailbox</h1><p>Track sent notifications, delivery status and customer replies. Open a case to follow up.</p></div></header>
 <section class="panel padded">
   <div class="tool-row unpadded"><h2>Notifications <span class="count">{{ entries.paginator.count }}</span></h2>
     <form class="filters" method="get"><label class="sr" for="search">Search notifications</label><input type="search" id="search" name="q" value="{{ q }}" placeholder="Recipient or subject">
@@ -17,11 +17,7 @@
       {% if notice.question.received_at %}<div class="answer"><strong>Customer reply</strong><div class="mail-body">{{ notice.question.reply }}</div></div>
       {% elif notice.question.closed_at %}<p>Question closed.</p>
       {% elif notice.status == "delivered_simulated" %}
-      <form method="post" action="{% url 'console:simulate_reply' notice.question.pk %}" class="form-stack">{% csrf_token %}
-        <label for="answer-{{ notice.pk }}">Simulate reply from {{ notice.recipient }}</label>
-        <textarea name="body" id="answer-{{ notice.pk }}" required maxlength="3000" rows="4" placeholder="Type the buyer’s reply with the order number or SKU and case count."></textarea>
-        <button class="btn small" type="submit">Send simulated reply</button>
-      </form>
+      <p>Awaiting customer reply.</p>
       {% else %}<p>Queued for delivery. <a href="?message={{ notice.pk }}" data-refresh="{{ notice.question.pk }}">Refresh status</a> · <a href="{% url 'console:controls' %}">Check jobs</a></p>{% endif %}
       {% endif %}
       <div class="section-line"><a href="{% url 'console:case' notice.case_id %}">Open case #{{ notice.case_id }} →</a><time>Created {{ notice.created_at|date:"M j, Y · H:i T" }}{% if notice.delivered_at %} · Delivered {{ notice.delivered_at|date:"H:i T" }}{% endif %}</time></div>

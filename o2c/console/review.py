@@ -47,7 +47,7 @@ def review_context(p):
             p.next_step = (
                 "Review the reply before updating the draft."
                 if p.open_question.received_at
-                else "Waiting for the buyer. You can simulate a reply in Mailbox."
+                else "Waiting for the buyer. Their reply will appear in this conversation."
             )
         elif not p.contact and p.evidence.get("verified_customer_id") != p.customer_id:
             p.next_step = "Verify the sender with a registered contact before sharing order details."

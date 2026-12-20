@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from o2c.erp.models import Product, SalesOrder
 from o2c.jobs.services import wake_after_commit
-from .commands import EDITABLE, LedgerError, begin, can_operate, ensure_editable, log_event, source_accounts
+from .commands import EDITABLE, LedgerError, begin, can_simulate, ensure_editable, log_event, source_accounts
 from .models import Clarification, Notification, Proposal
 
 
@@ -173,7 +173,7 @@ def current(p, q):
 
 @transaction.atomic
 def receive(qid, user, body):
-    if not can_operate(user):
+    if not can_simulate(user):
         raise LedgerError("forbidden", "Sign in to the simulator.")
     body = _text(body)
     p, q = _locked(qid)

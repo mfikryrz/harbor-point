@@ -28,6 +28,13 @@ def desk(db, django_user_model, client):
     return user, Proposal.objects.get(source_email_id="E036")
 
 
+@pytest.fixture
+def tester(db, django_user_model):
+    user = django_user_model.objects.create_user("customer-simulator")
+    user.user_permissions.add(Permission.objects.get(codename="simulate_email", content_type__app_label="workflow"))
+    return user
+
+
 def question(user, p, text="Which order?"):
     p = chat.ask(p.pk, p.version, user, text)
     return p, p.questions.get(closed_at=None)
@@ -64,7 +71,7 @@ def test_only_verified_sender_and_same_site_history(desk, client):
     assert chat.history(p) == []
 
 
-def test_duplicate_delivery_conflict_stale_tab_and_manual_close(desk, client):
+def test_duplicate_delivery_conflict_stale_tab_and_manual_close(desk, client, tester):
     user, p = desk
     version = p.version
     p, q = question(user, p)
@@ -75,17 +82,17 @@ def test_duplicate_delivery_conflict_stale_tab_and_manual_close(desk, client):
     with pytest.raises(services.LedgerError, match="existing question"):
         question(user, p, "Different?")
     with pytest.raises(services.LedgerError, match="delivery"):
-        chat.receive(q.pk, user, "SO-24054")
+        chat.receive(q.pk, tester, "SO-24054")
     with pytest.raises(services.LedgerError, match="question"):
         services.release(p.pk, p.version, user)
     with pytest.raises(services.LedgerError, match="question"):
         services.edit_draft(p.pk, p.version, user, note="stale edit")
     assert client.get(reverse("console:inbox"), {"state": "waiting"}).context["entries"].paginator.count == 1
     call_command("drain_jobs")
-    chat.receive(q.pk, user, "Repeat SO-24054 except no napkins")
-    chat.receive(q.pk, user, "Repeat SO-24054 except no napkins")
+    chat.receive(q.pk, tester, "Repeat SO-24054 except no napkins")
+    chat.receive(q.pk, tester, "Repeat SO-24054 except no napkins")
     with pytest.raises(services.LedgerError, match="already"):
-        chat.receive(q.pk, user, "Repeat SO-24053")
+        chat.receive(q.pk, tester, "Repeat SO-24053")
     call_command("drain_jobs")
     chat.analyze_reply(q.pk)
     q.refresh_from_db()
@@ -102,12 +109,12 @@ def test_duplicate_delivery_conflict_stale_tab_and_manual_close(desk, client):
     assert client.get(reverse("console:edit", args=[p.pk]), {"reply": q.pk}).status_code == 409
 
 
-def test_simulation_cannot_reopen_rejected_order_and_escapes_input(desk, client):
+def test_simulation_cannot_reopen_rejected_order_and_escapes_input(desk, client, tester):
     user, p = desk
     p, q = question(user, p)
     call_command("drain_jobs")
     services.reject(p.pk, p.version, user, note="Customer declined.")
-    chat.receive(q.pk, user, "<script>alert(0)</script>")
+    chat.receive(q.pk, tester, "<script>alert(0)</script>")
     call_command("drain_jobs")
     p.refresh_from_db()
     assert p.status == "rejected" and not p.order_id and not p.lines.exists()
@@ -116,14 +123,14 @@ def test_simulation_cannot_reopen_rejected_order_and_escapes_input(desk, client)
     assert "&lt;script&gt;" in html and "<script>alert(0)" not in html
 
 
-def test_parked_reply_retry_and_wrong_identity(desk, django_user_model, monkeypatch):
+def test_parked_reply_retry_and_wrong_identity(desk, django_user_model, monkeypatch, tester):
     user, p = desk
     p, q = question(user, p)
     call_command("drain_jobs")
     outsider = django_user_model.objects.create_user("outsider")
     with pytest.raises(services.LedgerError, match="simulator"):
         chat.receive(q.pk, outsider, "SO-24054")
-    chat.receive(q.pk, user, "Without napkins")
+    chat.receive(q.pk, tester, "Without napkins")
     discover_jobs()
     job = Job.objects.get(kind="reply", source=str(q.pk))
     job.attempts = 3
@@ -186,11 +193,11 @@ def test_added_product_and_removed_product_cannot_bypass_consent(desk):
     assert prepare_proposal(p).display_lines[0].buyer_text == "2 cs napkins"
 
 
-def test_no_silent_application_after_concurrent_change(desk):
+def test_no_silent_application_after_concurrent_change(desk, tester):
     user, p = desk
     p, q = question(user, p)
     call_command("drain_jobs")
-    chat.receive(q.pk, user, "Repeat SO-24054")
+    chat.receive(q.pk, tester, "Repeat SO-24054")
     Proposal.objects.filter(pk=p.pk).update(version=p.version + 1, updated_at=timezone.now())
     call_command("drain_jobs")
     q.refresh_from_db()

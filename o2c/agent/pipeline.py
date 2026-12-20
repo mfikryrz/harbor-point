@@ -39,6 +39,7 @@ def _resend_origin(drafts, email):
     if any(key is None for key in keys):
         return None
     previous = Proposal.objects.filter(
+        source_email__simulated_by=email.simulated_by,
         customer=drafts[0].customer,
         customer_po__iexact=drafts[0].po,
         source_email__sender__iexact=email.sender,
@@ -53,7 +54,7 @@ def _resend_origin(drafts, email):
     return None
 
 
-def _review_prior_order(draft, case):
+def _review_prior_order(draft, case, email):
     if draft.action != "create" or not draft.customer:
         return
     if draft.request.intent == "resend":
@@ -61,6 +62,8 @@ def _review_prior_order(draft, case):
     if not draft.po:
         return
     prior = Proposal.objects.filter(customer=draft.customer, customer_po__iexact=draft.po).exclude(case=case)
+    if not email.simulated_by:
+        prior = prior.exclude(source_email__simulated_by__gt="")
     sibling_orders = (
         case.proposals.filter(order__isnull=False).exclude(ship_to=draft.ship_to).values("order_id")
     )
@@ -147,12 +150,12 @@ def _latest_exclusions(email, drafts):
 def save_proposal(case, email, draft):
     """Write this grounded draft and submit eligible actions to the shared ERP ledger."""
     fingerprint = draft.fingerprint()
-    _review_prior_order(draft, case)
+    _review_prior_order(draft, case, email)
     price_change = any(
         line.requested_price is not None and line.requested_price != line.unit_price for line in draft.lines
     )
     issues = any(line.issues for line in draft.lines)
-    status = "review" if draft.reasons or issues or price_change else "draft"
+    status = "review" if draft.reasons or issues or price_change or email.simulated_by else "draft"
     if draft.action in ("route", "quote"):
         status = "routed" if draft.action == "route" or not (draft.reasons or issues) else "review"
     elif draft.shortages:

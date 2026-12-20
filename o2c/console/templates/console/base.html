@@ -13,21 +13,27 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead">
   <div class="head-inner">
-    <a class="brand" href="{% url 'console:inbox' %}" aria-label="Harbor Point Supply Co., order inbox">
+    <a class="brand" href="{% if tester %}{% url 'console:tester' %}{% else %}{% url 'console:inbox' %}{% endif %}" aria-label="Harbor Point Supply Co., {% if tester %}buyer inbox{% else %}order inbox{% endif %}">
       <span class="monogram" aria-hidden="true">hp<span>.</span></span>
       <span class="brand-copy">Harbor Point<span>Supply Co.</span></span>
     </a>
     {% if user.is_authenticated %}
     <nav class="primary" aria-label="Main navigation">
+      {% if tester %}
+      <a href="{% url 'console:tester' %}" {% if active_nav == 'tester' %}aria-current="page"{% endif %}>Buyer inbox</a>
+      <a href="{% url 'console:tester_library' %}" {% if active_nav == 'tester_library' %}aria-current="page"{% endif %}>Email library</a>
+      <a href="{% url 'console:tester_compose' %}" {% if active_nav == 'tester_compose' %}aria-current="page"{% endif %}>New email</a>
+      {% else %}
       <a href="{% url 'console:inbox' %}" {% if active_nav == 'inbox' %}aria-current="page"{% endif %}>Order inbox</a>
       <a href="{% url 'console:pricing' %}" {% if active_nav == 'pricing' %}aria-current="page"{% endif %}>Price review</a>
       <a href="{% url 'console:mailbox' %}" {% if active_nav == 'mailbox' %}aria-current="page"{% endif %}>Mailbox</a>
       <a href="{% url 'console:activity' %}" {% if active_nav == 'activity' %}aria-current="page"{% endif %}>Audit</a>
       <a href="{% url 'console:controls' %}" {% if active_nav == 'controls' %}aria-current="page"{% endif %}>Controls</a>
+      {% endif %}
     </nav>
     <form class="identity" method="post" action="{% url 'console:logout' %}">
       {% csrf_token %}
-      <span>{{ user.get_username }}<small>{% if can_price %}Price approver{% else %}Operator{% endif %}</small></span>
+      <span>{{ user.get_username }}<small>{% if tester %}Tester{% elif can_price %}Price approver{% else %}Operator{% endif %}</small></span>
       <button class="quiet logout" type="submit">Sign out</button>
     </form>
     {% endif %}
@@ -38,6 +44,6 @@
   {% if error %}<div class="flash error" role="alert">{{ error }}</div>{% endif %}
   {% block content %}{% endblock %}
 </main>
-<footer><span>Harbor Point Supply Co.</span><span>Order operations</span></footer>
+<footer><span>Harbor Point Supply Co.</span><span>{% if tester %}Email simulation{% else %}Order operations{% endif %}</span></footer>
 </body>
 </html>

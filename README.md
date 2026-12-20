@@ -2,13 +2,25 @@
 
 An order operations workspace for the fictional Harbor Point Supply Co. One agent interprets the buyer’s email and uses scoped ERP tools. Django releases eligible orders and reserves stock in PostgreSQL. An operator can resolve uncertain lines, review a shortage or reverse an eligible revision. Each decision links back to the customer’s words and the ERP evidence.
 
-**[Open the live order desk](https://harbor-point-o2c.vercel.app/)**. Sign in with the separately supplied **operator** or **approver** account. The shared demo keeps evaluator edits across visits. Use a local copy to repeat a scenario from its original state.
+**[Open the live order desk](https://harbor-point-o2c.vercel.app/)**. Sign in with the separately supplied **operator** or **approver** account. For simulated customer input, open the [Tester workspace](https://harbor-point-o2c.vercel.app/tester/) in a private window with the separate **tester** account. The shared demo keeps evaluator edits across visits. Use a local copy to repeat a scenario from its original state.
+
+## Simulate a customer
+
+See the [tester walkthrough and verification results](docs/results/tester/README.md) for screenshots of each action.
+
+| In the tester account | What happens |
+|---|---|
+| **Buyer inbox** | Open a delivered question, read the original email and send one reply. The operator can review the answer in the same case. Stock notifications are read-only. |
+| **New email** | Choose a fictional sender, write a subject and message, then select **Send test email**. The worker uses Groq for intake. Use fictional content only. |
+| **Email library** | Search the 40 supplied emails and sent tests. **Use as template** makes an editable copy. **Sent test emails** shows processing status and case numbers. |
+
+No external mail is delivered. The operator's **Mailbox** shows delivery records and replies. New test messages use the data pack's business date. They appear under **Order inbox → Test emails**. They share the demo ERP, and any order release, revision or cancellation requires an operator decision. An approved change affects shared inventory and credit. Run repeatable evaluations in an isolated database.
 
 ## Five-minute walkthrough
 
 | Open | What to inspect |
 |---|---|
-| [E036](https://harbor-point-o2c.vercel.app/emails/E036/) | Compare the two shipped orders, including four extra cases of napkins on SO-24054. Expand **Request clarification**, edit the question, then **Send question**. In **Mailbox** enter `Repeat SO-24054` as the simulated reply. Review the four proposed lines, confirm the details and add a verification note. **Apply to draft** keeps release separate. |
+| [E036](https://harbor-point-o2c.vercel.app/emails/E036/) | Compare the two shipped orders, including four extra cases of napkins on SO-24054. Expand **Request clarification**, edit the question, then **Send question**. In **Tester → Buyer inbox**, choose **Reply as a customer** and enter `Repeat SO-24054`. Return to the operator case and refresh. Review the four proposed lines, confirm the details and add a verification note. **Apply to draft** keeps release separate. |
 | [E023](https://harbor-point-o2c.vercel.app/emails/E023/) | Request the missing PO details. An explicit reply such as `2 cases of HPS-1407` can populate the preview. **Edit draft** also supports manually adding and removing confirmed items. |
 | [E001](https://harbor-point-o2c.vercel.app/emails/E001/) | Follow the case to its released order. The three SKUs total USD 672. The case shows the requested date, price source and allocation. |
 | [E005](https://harbor-point-o2c.vercel.app/emails/E005/) | Inspect three destinations together. Each proposal has its own status, products, address and order. |
@@ -26,7 +38,7 @@ The source handoff includes a Git bundle. Clone it with `git clone harbor-point-
 
 ## Run locally
 
-Install Docker with Compose, copy the example environment file **if you do not already have a project `.env`**, and set `GROQ_API_KEY`, `O2C_OPERATOR_PASSWORD` and `O2C_APPROVER_PASSWORD`. Use different passwords for the two roles. `.env.example` lists the configuration names.
+Install Docker with Compose, copy the example environment file **if you do not already have a project `.env`**, and set `GROQ_API_KEY`, `O2C_OPERATOR_PASSWORD`, `O2C_APPROVER_PASSWORD` and `O2C_TESTER_PASSWORD`. Use different passwords for the two roles. `.env.example` lists the configuration names.
 
 ```bash
 cp -n .env.example .env

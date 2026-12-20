@@ -31,8 +31,10 @@ def inspect_database():
                 "E028": {"automatic_reply"}, "E029": {"spam"}, "E030": {"billing"}}
     missing = {email: sorted(intents - by_source[email]) for email, intents in required.items()
                if intents - by_source[email]}
+    processed = Email.objects.filter(status="processed", case__isnull=False)
     return {
-        "processed_emails": Email.objects.filter(status="processed", case__isnull=False).count(),
+        "processed_emails": processed.filter(simulated_by="").count(),
+        "processed_test_emails": processed.exclude(simulated_by="").count(),
         "orders_including_opening_snapshot": SalesOrder.objects.count(),
         "inventory_rows_checked": Inventory.objects.count(), "inventory_mismatches": stock_errors,
         "customer_balances_checked": Customer.objects.count(), "credit_reservation_mismatches": credit_errors,

@@ -1,0 +1,69 @@
+{% extends "console/base.html" %}
+{% block title %}Email simulator{% endblock %}
+{% block content %}
+<header class="hero">
+  <div><div class="eyebrow">Tester workspace</div>
+    <h1>Email simulator</h1>
+    <p>Use fictional data only. The simulator does not send external email.</p>
+  </div>
+  <a class="btn" href="{% url 'console:tester_compose' %}">+ New email</a>
+</header>
+<div class="sim-actions">
+  <a class="panel padded" href="?state=waiting"><strong>Reply as a customer <span class="count">{{ waiting }}</span></strong>
+    <span>{% if waiting %}Open questions waiting for your reply{% else %}No open questions. Ask one from an operator case first.{% endif %}</span></a>
+  <a class="panel padded" href="{% url 'console:tester_library' %}?state=pack"><strong>Browse example emails →</strong>
+    <span>Choose a message and edit a copy for a new test.</span></a>
+  <a class="panel padded" href="{% url 'console:tester_library' %}?state=tests"><strong>Sent test emails →</strong>
+    <span>Check whether the agent processed a new message.</span></a>
+</div>
+<section class="panel padded sim-messages">
+  <div class="tool-row unpadded">
+    <h2>Buyer inbox <span class="count">{{ entries.paginator.count }}</span></h2>
+    <form class="filters" method="get">
+      <label class="sr" for="search">Search deliveries</label>
+      <input type="search" id="search" name="q" value="{{ q }}" maxlength="160" placeholder="Recipient or text">
+      <label class="sr" for="state">Message type</label>
+      <select name="state" id="state">
+        <option value="">All deliveries</option>
+        <option value="waiting" {% if selected == "waiting" %}selected{% endif %}>Needs reply</option>
+        <option value="answered" {% if selected == "answered" %}selected{% endif %}>Answered</option>
+        <option value="notices" {% if selected == "notices" %}selected{% endif %}>Notifications</option>
+      </select>
+      <button class="btn small secondary" type="submit">Filter</button>
+      {% if q or selected or focus %}<a href="{% url 'console:tester' %}">Show all</a>{% endif %}
+    </form>
+  </div>
+  <ul class="mail-list">
+  {% for notice in entries %}
+    <li id="delivery-{{ notice.pk }}">
+      <details {% if focus or entries.paginator.count == 1 %}open{% endif %}>
+        <summary>
+          <span><strong>{{ notice.subject }}</strong><small>To {{ notice.recipient }} · {{ notice.delivered_at|date:"M j, Y · H:i T" }}</small></span>
+          {% if notice.question.received_at %}<span class="badge released">Answered</span>
+          {% elif notice.question.closed_at %}<span class="badge">Closed</span>
+          {% elif notice.question %}<span class="badge review">Needs reply</span>
+          {% else %}<span class="badge">Notification</span>{% endif %}
+        </summary>
+        <div class="mail-body">{{ notice.body }}</div>
+        {% if notice.proposal.source_email_id %}
+          <a href="{% url 'console:tester_library' %}?message={{ notice.proposal.source_email_id|urlencode }}">Read original email · {{ notice.proposal.source_email_id|truncatechars:14 }}</a>
+        {% endif %}
+        {% if notice.question.received_at %}
+          <div class="answer"><strong>Reply from {{ notice.recipient }}</strong> · {{ notice.question.received_at|date:"M j, H:i T" }}<div class="mail-body">{{ notice.question.reply }}</div></div>
+        {% elif notice.question and not notice.question.closed_at %}
+          <form method="post" action="{% url 'console:tester_reply' notice.pk %}" class="form-stack">{% csrf_token %}
+            <label for="answer-{{ notice.pk }}">Simulate reply from {{ notice.recipient }}</label>
+            <textarea name="body" id="answer-{{ notice.pk }}" required maxlength="3000" rows="4" placeholder="Type the buyer’s response. Include a previous order number or the SKUs and quantities."></textarea>
+            <small>One reply per question. The operator will see it in case #{{ notice.case_id }}.</small>
+            <div><button class="btn" type="submit">Send simulated reply</button></div>
+          </form>
+        {% endif %}
+      </details>
+    </li>
+  {% empty %}
+    <li class="empty"><h3>No matching deliveries</h3><p>{% if q or selected %}Try another search or show all deliveries.{% else %}Questions and notifications appear here once delivered. You can start a test from the email library.{% endif %}</p></li>
+  {% endfor %}
+  </ul>
+  {% include "console/pager.html" %}
+</section>
+{% endblock %}

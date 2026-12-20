@@ -158,3 +158,13 @@ document.querySelectorAll("[data-refresh]").forEach(link => {
   }
   setTimeout(check, 2000);
 });
+
+// Keep the selected address readable even when a narrow native select clips it.
+const simSender = document.querySelector(".sim-compose select[name=sender]");
+if (simSender) {
+  const address = document.querySelector(".sender-address");
+  const showAddress = () => { address.textContent = simSender.value; };
+  simSender.addEventListener("change", showAddress);
+  window.addEventListener("pageshow", showAddress);
+  showAddress();
+}

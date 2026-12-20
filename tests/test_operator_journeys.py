@@ -41,7 +41,9 @@ def desk(live_server, django_user_model, monkeypatch):
     monkeypatch.setattr("o2c.jobs.services.wake_after_commit", lambda: None)
     call_command("import_pack", verbosity=0)
     call_command("install_demo", ARCHIVE, verbosity=0)
-    for role, permission in (("operator", "operate"), ("approver", "approve_price")):
+    for role, permission in (
+        ("operator", "operate"), ("approver", "approve_price"), ("tester", "simulate_email")
+    ):
         user = django_user_model.objects.create_user(role, password="browser-fixture")
         user.user_permissions.add(Permission.objects.get(codename=permission, content_type__app_label="workflow"))
     with sync_playwright() as pw:
@@ -61,7 +63,7 @@ def login(page, origin, role="operator"):
     page.get_by_label("Username").fill(role)
     page.get_by_label("Password").fill("browser-fixture")
     page.get_by_role("button", name="Sign in").click()
-    expect(page.locator("h1")).to_have_text("Order inbox")
+    expect(page.locator("h1")).to_have_text("Email simulator" if role == "tester" else "Order inbox")
 
 
 def button(page, name):
@@ -463,11 +465,20 @@ def test_maria_comparison_question_reply_and_release(desk):
     expect(page.get_by_text("Awaiting reply", exact=True)).to_be_visible()
     expect(page.get_by_role("link", name="Edit draft")).to_have_count(0)
     in_db(lambda: call_command("drain_jobs"))
-    page.get_by_role("link", name="Open simulated mailbox").click()
+    page.get_by_role("link", name="View delivery").click()
     expect(page.locator(".mail-body")).to_contain_text("Please confirm Pier Street.")
-    page.get_by_label("Simulate reply from maria").fill("Repeat SO-24054, please.")
-    viewport_check(page)
-    button(page, "Send simulated reply").click()
+    expect(page.locator("textarea")).to_have_count(0)
+    buyer = page.context.browser.new_page()
+    login(buyer, origin, "tester")
+    buyer.get_by_role("link", name=re.compile("Reply as a customer")).click()
+    expect(buyer.locator(".mail-body")).to_contain_text("Please confirm Pier Street.")
+    buyer.get_by_label("Simulate reply from maria").fill("Repeat SO-24054, please.")
+    viewport_check(buyer)
+    button(buyer, "Send simulated reply").click()
+    expect(buyer.locator(".answer")).to_contain_text("Repeat SO-24054")
+    expect(buyer.locator("textarea")).to_have_count(0)
+    buyer.close()
+    page.reload()
     expect(page.locator(".answer")).to_contain_text("Repeat SO-24054")
     in_db(lambda: call_command("drain_jobs"))
     page.goto(origin + "/?state=answered")
@@ -543,3 +554,41 @@ def test_every_source_and_review_path_fits_desk_tablet_and_phone(desk):
     for path in ("/", "/pricing/", "/mailbox/?state=all", "/activity/", "/controls/"):
         assert page.goto(origin + path).ok
         viewport_check(page)
+
+def test_tester_email_templates_and_new_message(desk):
+    page, origin = desk
+    login(page, origin, "tester")
+    viewport_check(page)
+    expect(page.get_by_role("link", name="Order inbox")).to_have_count(0)
+    page.get_by_role("link", name="Browse example emails", exact=False).click()
+    expect(page.locator(".mail-list li")).to_have_count(20)
+    viewport_check(page)
+    page.get_by_label("Search customer emails").fill("E036")
+    button(page, "Filter").click()
+    expect(page.locator(".mail-body")).to_contain_text("usual takeout order")
+    page.get_by_role("link", name="Use as template").click()
+    expect(page.get_by_label("From:", exact=True)).to_have_value("maria@bluefinbistro.example")
+    expect(page.locator(".sender-address")).to_have_text("maria@bluefinbistro.example")
+    expect(page.get_by_label("Subject")).to_have_value("The usual please")
+    viewport_check(page)
+    page.get_by_label("Subject").fill("Pier Street test")
+    page.get_by_label("Message:", exact=True).fill("Please send 2 cases of HPS-1407 to Pier Street.")
+    button(page, "Send test email").click()
+    expect(page.locator(".flash")).to_contain_text("Email sent")
+    expect(page.locator(".mail-list")).to_contain_text("Test · Pending")
+    viewport_check(page)
+    page.get_by_role("link", name="Buyer inbox", exact=True).click()
+    page.get_by_role("link", name="Sent test emails", exact=False).click()
+    expect(page.locator(".mail-list li")).to_have_count(1)
+    page.get_by_role("link", name="New email", exact=True).click()
+    expect(page.get_by_label("Subject")).to_have_value("")
+    page.get_by_role("link", name="Cancel").click()
+    button(page, "Sign out").click()
+    login(page, origin)
+    page.goto(origin + "/?state=tests")
+    expect(page.locator(".inbox-table tr td").first).to_contain_text("Pier Street test")
+    viewport_check(page)
+    page.locator(".row-link").click()
+    expect(page.locator(".source")).to_contain_text("Test email")
+    viewport_check(page)
+    assert in_db(lambda: Email.objects.get(pk="E036").subject) == "The usual please"

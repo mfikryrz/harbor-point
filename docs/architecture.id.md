@@ -56,6 +56,7 @@ flowchart LR
 |---|---|
 | `/`, `/cases/<id>/`, `/proposals/<id>/edit/` | Melihat inbox dan bukti, memeriksa usulan yang independen, dan menyimpan perubahan per kolom. |
 | `/pricing/`, `/activity/`, `/controls/` | Mencari pengecualian harga, audit keputusan, masalah, dan kendali alur. Operator biasa dan pemberi persetujuan harga memiliki kewenangan berbeda. |
+| `/tester/`, `/tester/new/`, `/tester/emails/` | Akun penguji dapat menjawab pertanyaan, memasukkan email fiktif, mencari contoh, serta memeriksa status email uji. |
 | `/mailbox/` | Membaca pesan simulasi kepada pelanggan dan memeriksa notifikasi yang belum terkirim. |
 | `POST /internal/jobs/dispatch`, `POST /internal/jobs/reconcile`, `GET /healthz` | Memproses job terdaftar, menerbitkan job jatuh tempo, dan menguji koneksi database. Dua endpoint pertama memerlukan autentikasi QStash. |
 | `GET /internal/jobs/tick` | Vercel Cron menyertakan kredensial bearer agar penjadwal menerbitkan pekerjaan jatuh tempo. Pengujian dengan kredensial yang sama dapat mengirim satu pekerjaan uji lalu membaca statusnya di database. |
@@ -74,8 +75,16 @@ Komunikasi pelanggan berakhir pada kotak masuk simulasi. Inbox berasal dari pake
 
 1. Aplikasi mencocokkan referensi riwayat dari agen dengan akun, alamat tujuan dan tanggal bisnis yang terverifikasi. Operator bisa membandingkan kuantitas dan membuka detail pesanan. Hanya pesanan yang sudah dikirim yang bisa dijadikan acuan pemesanan ulang. Nomor PO, jadwal dan harga lama tetap melekat pada pesanan asal.
 2. **Request clarification** menyusun pertanyaan yang bisa diedit berdasarkan selisih riwayat dan data yang belum pasti. Django memverifikasi kontak, mengunci proposal, lalu menyimpan `Clarification`, `Notification` dan catatan audit dalam satu transaksi. Setiap proposal hanya boleh memiliki satu pertanyaan aktif. Antrean dijalankan setelah transaksi berhasil.
-3. Penguji yang masuk ke **Mailbox** dapat menyimulasikan satu balasan dari alamat fiktif yang terdaftar. Server menautkannya ke pertanyaan terkait. Pekerjaan `reply` mencocokkan nomor pesanan, pilihan napkin yang membedakan dua pesanan, atau daftar SKU aktif dengan jumlah dan satuan jual yang eksplisit. Tahap ini memakai fungsi Python tanpa panggilan model. Balasan ambigu tetap ditinjau operator. Jumlah email sumber tetap 40.
+3. Penguji yang masuk ke **Buyer inbox** dapat menyimulasikan satu balasan dari alamat fiktif yang terdaftar. Server menautkannya ke pertanyaan terkait. Pekerjaan `reply` mencocokkan nomor pesanan, pilihan napkin yang membedakan dua pesanan, atau daftar SKU aktif dengan jumlah dan satuan jual yang eksplisit. Tahap ini memakai fungsi Python tanpa panggilan model. Balasan ambigu tetap ditinjau operator. Jumlah email sumber tetap 40.
 4. Operator meninjau balasan, perubahan, stok saat ini, sisa kredit dan harga ERP pada tanggal pesanan. **Apply to draft** menyimpan bukti, menutup pertanyaan dan mengatur ulang izin harga. **Approve and release** memeriksa ulang ERP dengan penguncian baris lalu menyimpan pesanan, alokasi dan audit sekaligus. Persetujuan harga dan rilis tertahan selama pertanyaan masih terbuka. Menutup pertanyaan tanpa menerapkan perubahan perlu catatan.
 5. Riwayat mencatat interpretasi awal, pertanyaan, pengiriman, balasan, hasil pencocokan dan keputusan operator. Filter **Awaiting reply** dan **Reply received** menampilkan pertanyaan aktif. Apabila pemrosesan gagal empat kali, operator bisa menjalankannya kembali dari **Controls**.
 
 [Hasil pengujian dan tangkapan layar](results/clarification/README.md)
+
+## Akun Tester dan simulasi email
+
+Akun penguji memerlukan izin `workflow.simulate_email` dan terpisah dari akun operasional. Aplikasi memeriksa izin di halaman dan layanan yang memproses pesan. Di **Buyer inbox**, penguji bisa membalas satu kali untuk setiap pertanyaan yang sudah terkirim. Server menautkan balasan ke penerima dan kasus asal. Operator membaca balasan lewat kasus atau **Mailbox**.
+
+**New email** menyediakan pilihan pengirim fiktif dari kontak dan contoh yang tersedia. **Email library** dapat menyalin contoh sebagai templat. Aplikasi menetapkan alamat tujuan, mencatat akun penguji, dan menggunakan UUID untuk mencegah pengiriman ganda. Pesan dengan awalan `T-` masuk ke antrean setelah transaksi tersimpan. Waktu penerimaan menentukan urutan antrean. Tanggal bisnis terakhir dalam paket data menentukan penafsiran tanggal dan harga. Pengiriman ulang hanya ditautkan dalam lingkup sumber dan akun penguji yang sama.
+
+Gunakan data fiktif karena Groq memproses isi email baru. Operator dapat mencari pesan uji melalui filter **Test emails**. Pesanan uji memerlukan persetujuan operator meskipun semua pemeriksaan ERP lulus. Persetujuan dapat mengubah stok dan kredit yang digunakan bersama di demo.

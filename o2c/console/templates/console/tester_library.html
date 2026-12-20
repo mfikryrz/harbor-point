@@ -1,0 +1,43 @@
+{% extends "console/base.html" %}{% load console_format %}
+{% block title %}Email library{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'console:tester' %}">← Buyer inbox</a>
+<header class="hero">
+  <div><div class="eyebrow">Tester workspace</div><h1>Email library</h1>
+    <p>Read incoming emails or reuse a message. Editing a copy leaves the original unchanged.</p></div>
+  <a class="btn" href="{% url 'console:tester_compose' %}">+ New email</a>
+</header>
+<section class="panel padded sim-messages">
+  <div class="tool-row unpadded">
+    <h2>Customer emails <span class="count">{{ entries.paginator.count }}</span></h2>
+    <form method="get" class="filters">
+      <label class="sr" for="search">Search customer emails</label>
+      <input type="search" id="search" name="q" value="{{ q }}" maxlength="160" placeholder="Sender, ID or text">
+      <label class="sr" for="state">Email source</label>
+      <select id="state" name="state">
+        <option value="">All emails</option>
+        <option value="pack" {% if selected == "pack" %}selected{% endif %}>Example emails</option>
+        <option value="tests" {% if selected == "tests" %}selected{% endif %}>Sent test emails</option>
+      </select>
+      <button type="submit" class="btn small secondary">Filter</button>
+      {% if q or selected or focus %}<a href="{% url 'console:tester_library' %}">Show all</a>{% endif %}
+    </form>
+  </div>
+  <ul class="mail-list">
+    {% for email in entries %}
+    <li><details {% if focus or entries.paginator.count == 1 %}open{% endif %}>
+      <summary><span><strong>{{ email.subject|default:"(No subject)" }}</strong>
+        <small>{{ email.sender_name }} · {{ email.sender }} · {{ email.received_at|date:"M j, Y · H:i T" }}</small></span>
+        <span class="badge {{ email.intake }}">{% if email.simulated_by %}Test · {{ email.intake|readable }}{% else %}Example · {{ email.pk }}{% endif %}</span></summary>
+      <p class="meta">To {{ email.recipient }} · {{ email.pk }}{% if email.case_id %} · Case #{{ email.case_id }}{% endif %}</p>
+      <div class="mail-body">{{ email.body }}</div>
+      <div class="section-line"><a class="btn small secondary" href="{% url 'console:tester_compose' %}?copy={{ email.pk|urlencode }}">Use as template</a>
+        {% if email.intake == 'parked' %}<span>Processing paused. Ask an operator to check job controls.</span>
+        {% elif email.status == 'pending' %}<a href="?message={{ email.pk|urlencode }}" {% if focus %}data-refresh="{{ email.pk }}"{% endif %}>Refresh processing status</a>{% endif %}
+      </div>
+    </details></li>
+    {% empty %}<li class="empty"><h3>No matching emails</h3><p>Try another filter or write a new message.</p></li>{% endfor %}
+  </ul>
+  {% include "console/pager.html" %}
+</section>
+{% endblock %}

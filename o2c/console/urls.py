@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import tester, views
 
 app_name = "console"
 
@@ -16,7 +16,10 @@ urlpatterns = [
     path("proposals/<int:pk>/receipt/", views.receipt, name="receipt"),
     path("proposals/<int:pk>/question/", views.question, name="question"),
     path("proposals/<int:pk>/question/<int:question_id>/close/", views.question, name="close_question"),
-    path("mailbox/<int:pk>/reply/", views.simulate_reply, name="simulate_reply"),
+    path("tester/", tester.home, name="tester"),
+    path("tester/emails/", tester.library, name="tester_library"),
+    path("tester/new/", tester.compose, name="tester_compose"),
+    path("tester/deliveries/<int:pk>/reply/", tester.reply, name="tester_reply"),
     path("proposals/<int:pk>/<str:command>/", views.command, name="command"),
     path("cases/<int:pk>/report/", views.report, name="report"),
     path("pricing/", views.pricing, name="pricing"),

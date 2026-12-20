@@ -1,0 +1,29 @@
+{% extends "console/base.html" %}
+{% block title %}New email{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'console:tester' %}">← Buyer inbox</a>
+<header class="hero"><div><div class="eyebrow">Tester workspace</div><h1>New email</h1>
+  <p>Send a fictional customer request to the shared order inbox.</p>
+</div></header>
+<div class="case-grid sim-compose">
+  <section class="panel padded">
+    <h2>{% if original %}Copy of {{ original.pk|truncatechars:14 }}{% else %}Customer message{% endif %}</h2>
+    <form method="post" class="form-stack">
+      {% csrf_token %}{{ form.token }}{{ form.token.errors }}{{ form.non_field_errors }}
+      <div class="muted">To <strong>Harbor Point orders</strong><small class="sim-address">{{ recipient }}</small></div>
+      {% for field in form.visible_fields %}
+      {{ field.label_tag }}{{ field }}{{ field.errors }}
+      {% if field.name == "sender" %}<small class="sim-address sender-address" aria-live="polite"></small>{% endif %}
+      {% endfor %}
+      <div class="button-row"><button class="btn" type="submit">Send test email</button><a class="btn quiet" href="{% url 'console:tester' %}">Cancel</a></div>
+    </form>
+  </section>
+  <aside class="panel padded stack">
+    <h2>Before sending</h2>
+    <p>Use fictional data only. Groq processes the message, which stays in the shared demo. No external email is sent.</p>
+    {% if business_date %}<p>The agent uses <strong>{{ business_date|date:"M j, Y" }}</strong> as the business date for delivery requests and ERP prices.</p>{% endif %}
+    <p>Test orders require operator approval. Replies to questions belong in the buyer inbox.</p>
+    <a href="{% url 'console:tester_library' %}?state=pack">Start from an example →</a>
+  </aside>
+</div>
+{% endblock %}

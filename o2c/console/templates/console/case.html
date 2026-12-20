@@ -6,6 +6,7 @@
 <h1>{{ case.display_title }}</h1>
 <p>{{ source_emails|length }} source message{{ source_emails|length|pluralize }}{% if summary.order_count %} · {{ summary.released }} of {{ summary.order_count }} proposal{{ summary.order_count|pluralize }} released{% endif %}</p>
 </div><span class="badge {{ summary.state }}">{{ summary.state|readable }}</span></header>
+{% if source_emails.0.simulated_by %}<p class="flash">Test email from {{ source_emails.0.simulated_by }}. Approval affects the shared demo ERP.</p>{% endif %}
 <nav class="case-jump" aria-label="Case sections"><a href="#source">Source messages ↓</a><a href="#history">Decision history ↓</a></nav>
 <div class="case-grid">
   <div class="stack">

@@ -29,6 +29,7 @@ class Email(models.Model):
     business_date = models.DateField(default=timezone.localdate)
     sender = models.EmailField(db_index=True)
     sender_name = models.CharField(max_length=200, blank=True)
+    simulated_by = models.CharField(max_length=150, blank=True, default="")
     recipient = models.EmailField(blank=True)
     subject = models.CharField(max_length=700)
     body = models.TextField()
@@ -38,6 +39,7 @@ class Email(models.Model):
 
     class Meta:
         ordering = ["received_at", "email_id"]
+        permissions = [("simulate_email", "Send fictional customer emails and replies")]
 
 
 class Proposal(models.Model):

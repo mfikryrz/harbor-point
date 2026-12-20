@@ -31,6 +31,11 @@ def can_operate(user):
     ))
 
 
+def can_simulate(user):
+    return bool(user and user.is_authenticated and user.is_active
+                and user.has_perm("workflow.simulate_email") and not can_operate(user))
+
+
 def log_event(case, kind, actor="agent", detail=None, proposal=None, command_key=None):
     fields = dict(case=case, proposal=proposal, kind=kind, actor=str(actor), detail=detail or {})
     if command_key:

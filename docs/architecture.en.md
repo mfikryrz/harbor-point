@@ -54,6 +54,7 @@ flowchart LR
 |---|---|
 | `/`, `/cases/<id>/`, `/proposals/<id>/edit/` | Inspect the inbox, compare sources, inspect independent proposals and save field edits. |
 | `/pricing/`, `/activity/`, `/controls/` | Inspect price decisions, decision evidence, audit history, issues and workflow controls. Operators and price approvers use distinct permissions. |
+| `/tester/`, `/tester/new/`, `/tester/emails/` | A separate tester signs in to answer delivered questions, submit fictional mail and search examples or previous tests. |
 | `/mailbox/` | Read simulated customer notices and inspect messages whose delivery has not completed. |
 | `POST /internal/jobs/dispatch`, `POST /internal/jobs/reconcile`, `GET /healthz` | Process a known job, publish due jobs and test database connectivity. The first two require QStash authentication. |
 | `GET /internal/jobs/tick` | Vercel Cron presents its bearer credential and asks the scheduler to publish due work. A credentialed delivery probe can submit a job and read its recorded state. |
@@ -68,14 +69,20 @@ On the isolated preview, a fresh quotation followed the full path from queued em
 
 The replay harness compares actual proposal states and ERP effects against an independent fixture for all 40 messages. Live runs preserve usage, model ID, errors and measured latency. Static model fixtures serve repeatable transaction and UI tests. PostgreSQL tests exercise concurrent stock and credit allocation, replay, rollback and stale approvals. The submission report distinguishes live inference from simulations and records incomplete runs.
 
-Customer communication is simulated. The inbox feed is the supplied data pack and the operational system does not send external email. The AI service sees order text and scoped ERP evidence. Model credentials belong to the server. CI/CD, project secrets, MCP login and evaluator access are covered in the project README and deployment instructions. [Project README](../README.md) · [Indonesian guide](architecture.id.md)
+Customer communication is simulated. The inbox receives the supplied data pack and explicitly labeled test messages and the operational system does not send external email. The AI service sees order text and scoped ERP evidence. Model credentials belong to the server. CI/CD, project secrets, MCP login and evaluator access are covered in the project README and deployment instructions. [Project README](../README.md) · [Indonesian guide](architecture.id.md)
 
 ## Resolving an incomplete order
 
 1. The case joins the history references collected at intake to sales orders for the verified account, site and business date. Operators compare quantities and inspect open orders. Only a shipped order can supply a repeat draft. Prior POs, dates and prices stay with the original.
 2. **Request clarification** prepares an editable question from the ERP comparison and unresolved lines. Django verifies the source contact again, locks the proposal and stores a versioned `Clarification`, an outbound `Notification` and an audit event in one transaction. Each proposal allows one outstanding question. The queue wakes after commit.
-3. A signed-in tester uses **Mailbox** to simulate one reply from that registered fictional address. The application binds the reply to the question on the server. The separate `reply` job checks a complete order reference, a unique napkin choice between otherwise matching orders or an explicit list of active SKUs and selling units. This step uses scoped Python tools and consumes no model tokens. Conflicts and other wording stay visible for manual review. The original inbox still has 40 source messages.
+3. A signed-in tester uses **Buyer inbox** to simulate one reply from that registered fictional address. The application binds the reply to the question on the server. The separate `reply` job checks a complete order reference, a unique napkin choice between otherwise matching orders or an explicit list of active SKUs and selling units. This step uses scoped Python tools and consumes no model tokens. Conflicts and other wording stay visible for manual review. The original inbox still has 40 source messages.
 4. The operator inspects the reply beside the proposed changes. A preview reads current stock, credit and the authoritative price for the order date. **Apply to draft** records evidence, closes the question and resets price authorization. **Approve and release** locks the relevant ERP rows, validates again and commits the order, reservations and audit event together. An open question blocks release and price approval. Closing a question without applying it requires a note.
 5. The audit retains the original inference and each follow-up, including question, delivery, reply, match result and operator action. The inbox filters **Awaiting reply** and **Reply received** use open questions only. The worker backs off on failure and parks the fourth failed attempt for a supervised retry.
 
 [Checks and screenshots](results/clarification/README.md) · [Operator workflow tests](../tests/test_operator_journeys.py)
+
+## Tester access and email intake
+
+Only a dedicated account with `workflow.simulate_email` and no operational authority can access the simulator. A reply is bound to the delivered question and its registered recipient. It goes back to the original case. Operators can send questions and inspect delivery and reply records. Both the request handlers and workflow services enforce role checks.
+
+The compose form accepts fictional senders from the contacts and supplied examples. A submission UUID prevents a double click from creating two messages. The application sets the destination and records the tester account. A `T-` message wakes the intake worker after commit and uses the same extraction and validation as an imported message. Actual receipt time determines queue order. The latest business date in the source pack governs relative dates and prices. Resends link within the same source and tester scope. Test orders require human approval even when every ERP check passes. An operator can commit an approved change to the shared demo ERP.

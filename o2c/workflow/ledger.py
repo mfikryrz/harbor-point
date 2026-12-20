@@ -184,7 +184,8 @@ def release(proposal_id, version, user=None):
         raise LedgerError("invalid", "Resolve the outstanding review reasons before release.")
     if automatic:
         from o2c.jobs.services import automation_enabled
-        if p.status != "draft" or p.action == "cancel" or not automation_enabled(p.action):
+        if (p.status != "draft" or p.action == "cancel" or (p.source_email_id and p.source_email.simulated_by)
+                or not automation_enabled(p.action)):
             raise LedgerError("policy", "This action requires an operator decision.")
     if not p.customer_id or not p.ship_to_id:
         raise LedgerError("invalid", "A verified customer and destination are required.")

@@ -4,11 +4,11 @@
 <div class="signin">
   <section class="login-intro">
     <div class="login-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <h1>Order<br>operations.</h1>
+    <h1>{% if next|slice:":8" == "/tester/" %}Email<br>simulator.{% else %}Order<br>operations.{% endif %}</h1>
     <p>Harbor Point Supply Co.</p>
   </section>
   <section class="login-form panel">
-    <h2>Sign in</h2><p class="muted">Use your operator or price approver account.</p>
+    <h2>Sign in</h2><p class="muted">{% if next|slice:":8" == "/tester/" %}Use your tester account to send fictional emails and replies.{% else %}Use your operator, price approver or tester account.{% endif %}</p>
     <form method="post">
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="flash error" role="alert">{{ form.non_field_errors }}</div>{% endif %}

@@ -20,7 +20,7 @@ from o2c.jobs.models import ControlEvent, FlowControl, Job
 from o2c.jobs.services import retry_parked, set_flow
 from o2c.workflow import services, clarifications as chat
 from .review import prefill, review_context
-from o2c.workflow.commands import source_accounts
+from o2c.workflow.commands import can_simulate, source_accounts
 from o2c.workflow.models import AuditEvent, Case, Clarification, Email, Notification, Proposal, ProposalLine
 from o2c.workflow.pricing import price_bounds, reference_price
 
@@ -40,6 +40,7 @@ FILTERS = (
     ("blocked", "Blocked"),
     ("released", "Released"),
     ("pending", "Awaiting intake"),
+    ("tests", "Test emails"),
     ("parked", "Parked jobs"),
     ("routed", "Routed"),
     ("rejected", "Rejected"),
@@ -56,6 +57,8 @@ FLOWS = {
 def operator_page(view):
     @wraps(view)
     def protected(request, *args, **kwargs):
+        if request.path == reverse("console:inbox") and can_simulate(request.user):
+            return redirect("console:tester")
         if not services.can_operate(request.user):
             raise PermissionDenied
         return view(request, *args, **kwargs)
@@ -66,6 +69,12 @@ def operator_page(view):
 class ConsoleLogin(LoginView):
     template_name = "console/login.html"
     redirect_authenticated_user = True
+
+    def get_success_url(self):
+        target = self.get_redirect_url()
+        if can_simulate(self.request.user):
+            return target if target.startswith("/tester/") else reverse("console:tester")
+        return self.get_default_redirect_url() if target.startswith("/tester/") else super().get_success_url()
 
     def get_default_redirect_url(self):
         return reverse("console:inbox")
@@ -84,7 +93,7 @@ def page(request, objects, size=20):
 def render_page(request, name, ctx, *, status=200):
     ctx["can_price"] = request.user.has_perm("workflow.approve_price")
     ctx["can_manage_flow"] = request.user.is_staff or ctx["can_price"]
-    ctx["active_nav"] = name if name in {"inbox", "pricing", "activity", "mailbox", "controls"} else "inbox"
+    ctx["active_nav"] = name if ctx.get("tester") or name in {"inbox", "pricing", "activity", "mailbox", "controls"} else "inbox"
     params = request.GET.copy()
     params.pop("page", None)
     ctx["page_query"] = params.urlencode()
@@ -119,6 +128,8 @@ def inbox(request):
         ).distinct()
     if selected == "pending":
         emails = emails.filter(case__isnull=True)
+    elif selected == "tests":
+        emails = emails.exclude(simulated_by="")
     elif selected == "parked":
         emails = emails.filter(email_id__in=Job.objects.filter(kind="email", state="parked").values("source"))
     elif selected in ("waiting", "answered"):
@@ -539,19 +550,7 @@ def question(request, pk, question_id=None):
             messages.success(request, "Question closed. The draft is unchanged.")
         else:
             chat.ask(pk, request.POST.get("version"), request.user, request.POST.get("body"))
-            messages.success(request, "Question queued for simulated delivery. Check Mailbox for the reply form.")
+            messages.success(request, "Question queued for delivery. The reply will appear in this case.")
     except services.LedgerError as exc:
         return command_failure(request, p, exc)
     return redirect("console:case", pk=p.case_id)
-
-
-@operator_page
-@require_POST
-def simulate_reply(request, pk):
-    q = get_object_or_404(Clarification.objects.select_related("proposal"), pk=pk)
-    try:
-        chat.receive(pk, request.user, request.POST.get("body"))
-    except services.LedgerError as exc:
-        return command_failure(request, q.proposal, exc)
-    messages.success(request, "Simulated reply recorded. Check the conversation for the result.")
-    return redirect("console:case", pk=q.proposal.case_id)

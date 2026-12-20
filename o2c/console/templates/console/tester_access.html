@@ -1,0 +1,9 @@
+{% extends "console/base.html" %}
+{% block title %}Tester account required{% endblock %}
+{% block content %}
+<header class="hero"><div>
+  <h1>Tester account required</h1>
+  <p>You are signed in as {{ user.get_username }}. Open this link in a private window and sign in as a tester to keep both sessions active. You can also sign out above to switch accounts.</p>
+</div></header>
+<a class="btn secondary" href="{% url 'console:inbox' %}">Return to order inbox</a>
+{% endblock %}
