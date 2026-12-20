@@ -38,3 +38,24 @@ Acceptance checks used for this follow-up
 - Resolve zero-line drafts. Preserve the original buyer evidence when adding or removing an item. Check E010, E023, E024 and E026 explicitly. Exercise role restrictions and queue failure recovery.
 - Check every source and linked editor, order, mailbox, audit, pricing and control surface at desktop, tablet and phone widths. Exercise the decisions against real PostgreSQL transactions on isolated data. Reconcile stock and credit. Keep prior reviewer decisions intact.
 - Machine-readable checks live in [acceptance.json](../evals/acceptance.json), [acceptance.py](../evals/acceptance.py) and [goldens.json](../evals/goldens.json).
+
+## Tester workspace and design follow-ups · original requests
+
+> Untuk yang simulasi email seperti membuat balasan pelanggan, membuat email baru, dan melihat email lain untuk testing, apakah bisa dipisahkan ke dalam landing page aku Tester? Jadi untuk simulasi input ada landing page sendiri
+
+> Sekarang cari di internet: "memperbaiki dan mempercantik design AI Slip" repo github opensource dan paling banyak dipakai, lalu implementasikan!
+
+> AI Slop maksudnya
+
+English context for the Indonesian follow-ups above
+
+- I asked why the operator could not inspect earlier orders or ask Maria a question. I wanted a full review of the assessment workflows and tests for the corrected behavior.
+- I asked for a separate workspace to simulate customer replies, compose new messages and browse the email library.
+- I asked the coding agent to research popular open-source frontend design guidance and apply it to the order desk.
+
+Verification notes recorded after implementation
+
+- Keep simulated customer actions in the tester account. A tester can reply once to a delivered question and submit a new email. A tester cannot approve orders. New test orders must wait for review.
+- Check that the operator can move from a case to the customer conversation. Show waiting and answered cases separately. Preserve the original order and price approval checks.
+- Check the inbox, price review, sales order and expanded audit tables at phone widths. A 561 px window exposed horizontal scrolling. Retest that width and 651 px after changing the breakpoint.
+- Browser evidence is in docs/results/tester/README.md and docs/results/design/README.md.

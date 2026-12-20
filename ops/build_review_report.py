@@ -60,10 +60,10 @@ def build():
         ),
         (
             "What the first checks missed",
-            "An empty review state passed even when the operator could not finish the order. "
+            "The coding agent initially tested the review status without checking whether an operator could complete the draft. "
             "E036 hid two possible takeout orders. E010 looked like an edit to a shipped order. "
             "E024 dropped the requested USD 70 price and E026 lost the small glove size. "
-            "The coding agent added checks for item counts, units, prices, routing and actions, then repaired only untouched drafts.",
+            "I required checks for items, units, prices, routing and available actions. The fix preserved operator edits.",
         ),
         (
             "Model observations and corrections",
@@ -85,7 +85,7 @@ def build():
         ),
     ]
     footer = (
-        "See clarification/README.md for the scoring matrix, live observations, replays and browser evidence."
+        "See docs/results/clarification/README.md in the repository for scoring, replays and browser evidence."
     )
     (RESULTS / "results-and-agent-log.pdf").write_bytes(write_pdf(title, subtitle, cards, sections, footer))
     markdown = [
@@ -143,7 +143,7 @@ def build():
         (
             "Scope and communication assumptions",
             "The supplied feed is trusted. A unique registered contact identifies an account. Only shipped history at the same site can prefill a repeat to avoid duplicating open orders. "
-            "Fictional addresses use an internal mailbox with one reply per question for traceability. Operators confirm added or removed items. Returns, billing, payments and collections remain with the appropriate teams.",
+            "Fictional addresses use an internal mailbox with one reply per question for traceability. New tester messages require review to protect shared balances. Other teams handle returns, billing, payments and collections.",
         ),
         (
             "How to measure success",

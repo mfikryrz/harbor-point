@@ -4,6 +4,8 @@ An order operations workspace for the fictional Harbor Point Supply Co. One agen
 
 **[Open the live order desk](https://harbor-point-o2c.vercel.app/)**. Sign in with the separately supplied **operator** or **approver** account. For simulated customer input, open the [Tester workspace](https://harbor-point-o2c.vercel.app/tester/) in a private window with the separate **tester** account. The shared demo keeps evaluator edits across visits. Use a local copy to repeat a scenario from its original state.
 
+[Assessment materials](#submission) · [Local setup](#run-locally) · [Deployment](docs/deployment.md) · [40-email decisions](docs/results/clarification/matrix.md)
+
 ## Simulate a customer
 
 See the [tester walkthrough and verification results](docs/results/tester/README.md) for screenshots of each action.
@@ -36,11 +38,11 @@ The inbox accepts searches by email ID. **Audit** contains the operator and agen
 
 ![Order inbox with status filters, customer names and a shortcut to unanswered questions](docs/results/design/inbox-1280.png)
 
-The source handoff includes a Git bundle. Clone it with `git clone harbor-point-o2c.bundle harbor-point-o2c`, then change into `harbor-point-o2c`.
+Clone the repository with `git clone https://github.com/mfikryrz/harbor-point.git`, then run `cd harbor-point`.
 
 ## Run locally
 
-Install Docker with Compose, copy the example environment file **if you do not already have a project `.env`**, and set `GROQ_API_KEY`, `O2C_OPERATOR_PASSWORD`, `O2C_APPROVER_PASSWORD` and `O2C_TESTER_PASSWORD`. Use different passwords for the two roles. `.env.example` lists the configuration names.
+Install Docker with Compose, copy the example environment file **if you do not already have a project `.env`**, and set `GROQ_API_KEY`, `O2C_OPERATOR_PASSWORD`, `O2C_APPROVER_PASSWORD` and `O2C_TESTER_PASSWORD`. Use a different password for each of the three roles. `.env.example` lists the configuration names.
 
 ```bash
 cp -n .env.example .env
@@ -64,7 +66,7 @@ In another terminal, run `uv run python manage.py drain_jobs --watch` to process
 
 ### Open the measured demo without a Groq call
 
-Use the native setup on a fresh database. After migration and before starting a worker, run the commands below. They restore the original model evidence, current policy decisions, orders and allocations. The installer refuses to replace existing case work. Use `bootstrap_users` with your own two local passwords.
+Use the native setup on a fresh database. After migration and before starting a worker, run the commands below. They restore the original model evidence, current policy decisions, orders and allocations. The installer refuses to replace existing case work. Use `bootstrap_users` with your own local passwords for the three demo roles.
 
 ```bash
 uv run python manage.py install_demo docs/results/reviewer-demo.json.gz
@@ -105,10 +107,10 @@ The original capture and both follow-up extraction captures are exercised in the
 | Deliverable | Location |
 |---|---|
 | Product brief, one page | [PDF](docs/product-brief.pdf) · [Markdown](docs/product-brief.md) |
-| Coding agent task breakdown and acceptance criteria | [Original coding-agent assignments and follow-ups (verbatim)](docs/task-breakdown.md) |
+| Coding agent task breakdown and acceptance criteria | [Original agent assignments, raw follow-ups and verification notes](docs/task-breakdown.md) |
 | Implementation sequence and acceptance evidence | [Implementation plan in Indonesian](docs/rencana-implementasi.md) · [Integration and verification](docs/agent-tasks/integration.md) |
 | Architecture, applications, libraries and communication | [English](docs/architecture.en.md) · [Bahasa Indonesia](docs/architecture.id.md) |
 | Deployment, access, CI and recovery | [Deployment runbook](docs/deployment.md) · [Release automation](ops/deploy_mcp.py) |
-| One-page results and agent log | [PDF](docs/results/results-and-agent-log.pdf) · [Per-email decisions](docs/results/per-email.md) · [Experiment register](docs/results/per-run.md) · [Design changes and limitations](docs/experiments.md) |
+| One-page results and agent log | [PDF](docs/results/results-and-agent-log.pdf) · [Corrected 40-email matrix](docs/results/clarification/matrix.md) · [Original run](docs/results/per-email.md) · [Experiment register](docs/results/per-run.md) · [Design changes and limitations](docs/experiments.md) |
 
-The original ZIP and assessment PDF are included in the private handoff. The application imports the SQLite and JSONL data in the ZIP. The evaluator login is distributed separately from the repository. No external customer mail is sent.
+The application imports the SQLite and JSONL data from `harbor_point_data_pack.zip` in this repository. The evaluator login is distributed separately from the repository. No external customer mail is sent.
