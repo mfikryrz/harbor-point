@@ -14,4 +14,3 @@
 {% endfor %}
 {% if evidence.credit %}<h4>Customer credit at check</h4>{% detail_values evidence.credit %}{% endif %}
 {% if evidence.quotes %}<h4>Customer’s words</h4>{% for quote in evidence.quotes %}<blockquote>{{ quote }}</blockquote>{% endfor %}{% endif %}
-<details><summary>Technical record (JSON)</summary><pre class="data">{{ evidence|as_json }}</pre></details>

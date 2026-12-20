@@ -1,8 +1,6 @@
-import json
 from decimal import Decimal, InvalidOperation
 
 from django import template
-from django.core.serializers.json import DjangoJSONEncoder
 
 register = template.Library()
 
@@ -49,11 +47,6 @@ def usd(value):
         return f"${Decimal(str(value)):,.2f}"
     except (InvalidOperation, ValueError):
         return "—"
-
-
-@register.filter
-def as_json(value):
-    return json.dumps(value, ensure_ascii=False, indent=2, cls=DjangoJSONEncoder)
 
 
 FIELD_LABELS = {
