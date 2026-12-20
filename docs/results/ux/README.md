@@ -1,16 +1,27 @@
 # Harbor Point operator console – functional and UX audit
 
-**Build** `916dd60` · **Date** 20 December 2026 · **Browser** Chromium via Playwright · **Roles** operator and price approver.
+**Retest build** `3b84a27` · **Date** 20 December 2026 · **Browser** Chromium via Playwright · **Roles** operator and price approver.
 
-**Test run.** 92 passed and 3 expected failures in 82.80 seconds with browser tests enabled. The three failures reproduce open issues, not passing checks. One further finding concerns how the application explains an unresolved order to the operator. All 18 submit controls listed below were exercised in the isolated browser suite.
+The isolated suite passed **100 tests in 111.86 seconds** with browser tests enabled, including regression checks for all four findings. The browser journeys exercised all **18 submit controls** listed below. The original run on `916dd60` passed 92 tests with three expected failures and identified one additional usability issue.
+
+## Regression results
+
+| Finding | Verified behavior | Updated screenshot |
+|---|---|---|
+| UX-01 · Draft pricing | Selecting a SKU updates the selling unit, pack size and ERP reference together. With a quantity of two, switching from bags to napkins to foil changes the line total from $66.00 to $104.00 to $78.00. Changing the customer updates the contract price and preserves an explicit proposed price. | [Edit draft](verified/draft-reference.png) |
+| UX-02 · Audit search | The displayed label **Order released** and the key **order_released** return the same 12 order links in the same order. The local suite also checks mixed case and extra spaces. | [Search results](verified/audit-search.png) |
+| UX-03 · Phone layout | At 360 px, the count of source email links with page-level horizontal overflow fell from 21 of 40 to **0 of 40**. Product details now sit above quantity and prices on narrow screens. | [E003 at 360 px](verified/case-mobile.png) |
+| UX-04 · Ambiguous request | The E037 heading identifies Maple Leaf Bakery and both requested items. The original subject remains visible in Source messages. The proposal shows **5 requested**, flags the missing unit, and labels HPS-1407 as a suggestion for the two cases of napkins. The operator must confirm the selling quantity and SKU before resolving both lines. | [E037 proposal](verified/e037-proposal.png) |
 
 ## Environments and evidence
 
-- **Hosted demo.** Signed in through the normal login form. The operator sweep opened all 40 source-email links, the five main navigation destinations, and all 40 distinct edit/order links encountered. Including search variants, this covered 87 distinct requested paths and query strings, or 84 distinct destination paths after redirects. The separate approver sweep covered 17 requested paths and query strings. Both checked desktop (1280 px) and phone (360 px) viewport widths. All requested pages returned HTTP 200 after redirects and displayed their main heading. No uncaught page JavaScript exceptions were observed. Some URLs lead to the same case.
-- **Isolated functional run.** Django live server, temporary PostgreSQL, the shipped reviewer fixture and synthetic test users. Browser tests exercised actual form submissions. Database assertions checked persisted business effects, including allocations, credit and order counts. Browser actions on hosted data were read-only apart from signing in and out. A draft SKU change on the hosted edit form was discarded with Cancel.
-- **Boundary.** A parked email job was created locally to exercise the retry control. The test confirms the transition to pending without publishing an external queue message. Email delivery uses the application's simulator. This assessment covers the operator application, not Vercel, Neon or ChatGPT administration. Mobile checks use Chromium viewports, not physical phones. This was an expert walkthrough, not an observed session with a human operator.
+- **Hosted demo.** The [Vercel release](https://harbor-point-o2c.vercel.app/) was checked through the normal login form. The operator sweep opened all 40 source-email links, the five main navigation destinations, and all 40 distinct edit/order links encountered. Including search variants, this covered 87 distinct requested paths and query strings, or 84 distinct destination paths after redirects. The separate approver sweep covered 17 requested paths and query strings. All pages loaded successfully after redirects. There were no uncaught JavaScript errors or page-level horizontal overflows at 320, 360, 390 and 1280 px. Browser actions on hosted data were read-only apart from signing in and out. The operator discarded the E037 and E014 draft changes with Cancel.
+- **Isolated functional run.** Django live server, temporary PostgreSQL, the shipped reviewer fixture and synthetic test users. Browser tests exercised actual form submissions. Database assertions checked persisted business effects, including allocations, credit and order counts. A delayed ERP response could not overwrite the latest selection. When a lookup failed with no price proposed, the line total stayed pending and the old pack size was cleared.
+- **Scope.** A parked email job was created locally to exercise the retry control. The test confirms the transition to pending without publishing an external queue message. Email delivery uses the application's simulator. The walkthrough covered the operator application using Chromium viewport emulation. Physical devices, human usability sessions and infrastructure administration were outside the test scope.
 
-## Findings
+## Original findings on `916dd60`
+
+The descriptions and linked screenshots below preserve the pre-fix behavior for comparison.
 
 | ID / priority | What the operator sees and how to reproduce it | Suggested acceptance criterion |
 |---|---|---|
@@ -32,7 +43,7 @@
 | Revision and cancellation | E004: save verification, approve revision, confirm the ERP line quantity, reverse with a reason and compare original quantities. E017: approve cancellation of the referenced open order and verify ERP status. |
 | Shortage and rejection | E008: select a supplier receipt line, enter quantity, reference and evidence, verify on-hand stock increases while the proposal stays blocked; report the decision, reject with a reason and verify that no order was created. Duplicate receipt handling is also covered at the HTTP layer. |
 | Customer mailbox | Open the outbox, filter by recipient, expand a message, follow its case link, search across all statuses and check the empty state. The hosted delivered view was inspected. |
-| Audit | Follow reported decisions from Controls, filter by actor/reported status, open event details, check pagination and empty results. Open interpretation evidence, original message, release line items and stock/credit details. The visible-label search discrepancy is listed above. |
+| Audit | Follow reported decisions from Controls, filter by actor/reported status, open event details, check pagination and empty results. Open interpretation evidence, original message, release line items and stock/credit details. Compare visible-label search results with stored event keys. |
 | Automation controls | Operator views the flows and retries a parked job. Approver pauses and resumes each of the four flows with a reason; verify each change in the UI and database. |
 
 ### Submit-button inventory
@@ -56,4 +67,4 @@ uv run python manage.py collectstatic --noinput
 O2C_BROWSER_TESTS=1 uv run pytest -q
 ```
 
-The [operator journeys](../../../tests/test_operator_journeys.py) exercise the demo data through the UI. The [pricing browser test](../../../tests/test_console_browser.py) covers the operator-to-approver handoff. Three strict expected-failure tests describe the desired behavior for UX-01 through UX-03; an unexpected pass flags a test for reclassification when a fix lands. UX-04 is a qualitative finding.
+The [operator journeys](../../../tests/test_operator_journeys.py) exercise the demo data through the UI. The [pricing browser test](../../../tests/test_console_browser.py) covers the operator-to-approver handoff. The [HTTP tests](../../../tests/test_console.py) verify access restrictions, read-only price previews, customer pricing and existing order references. All four findings have regression assertions that fail the suite if the behavior returns.
